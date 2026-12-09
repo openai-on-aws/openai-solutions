@@ -17,21 +17,25 @@ Filter: All
 Sign in to console
 Create account
 Explore topics
-re:Invent 2026
-The sessions are set and your seat is waiting. Register now
-Build & Deploy AI Agents
-88% of agent pilots stall. Learn what the rest do differently
-Get started
-Sign up free, connect your coding agent, and start building
-Data for agentic AI
-The 7 essential data capabilities to scale agentic AI
-Analyst Report
-AWS named a Leader in the 2026 Gartner Magic Quadrant for SCPS
-AI for Small Businesses
-Solutions designed for your business. Delivered by AWS Partners
+2026 re:Invent launches
+Every new service and feature from re:Invent 2026
+[Every new service and feature from re:Invent 2026]
+Build with Amazon Ergo
+Fast, low cost frontier open weight model for agentic work
+[Fast, low cost frontier open weight model for agentic work]
+Best of AWS re:Invent
+Register free for 60+ top sessions and live Q&A on December 15
+[Register free for 60+ top sessions and live Q&A on December 15]
+Automated reasoning
+AWS Greenlight keeps agents within bounds and on task
+Shared knowledge for agents
+Let agents understand how your business works with AWS Context
+Missed re:Invent?
+Stream keynotes and sessions on demand from re:Invent 2026
 News & announcements
 AWS blog
 About AWS
+[an abstract illustration]
 AWS is the world's most comprehensive cloud, enabling organizations to accelerate innovation, reduce costs, and scale more efficiently
 Why AWS
 Getting Started
@@ -39,6 +43,7 @@ Security
 Compliance
 Trust Center
 Sustainability
+Our Impact
 Global Infrastructure
 Careers
 Featured Products
@@ -73,20 +78,22 @@ Get production-ready AI that automates, builds, creates, decides, and engages at
 Featured Products
 Get started with one of these featured services or browse all
 Browse all products
-Amazon Quick
-AI-powered assistant for work with research, business insights, automation, and no-code app building
-Transform
+AWS Quick
+The AI assistant built only for work
+AWS Transform
 Eliminate tech debt with agentic AI to modernize legacy systems and code
-Aurora
+Amazon Aurora
 Serverless relational database service for PostgreSQL, MySQL, and DSQL
 Amazon Bedrock
-The end-to-end platform for building generative AI applications and agents
-Amazon Connect Customer
-AI-native solution for delivering exceptional experiences across customer interactions
-EC2
+The trusted platform to run inference and build agents at scale
+Amazon Ergo
+A fast, cost-effective frontier open weight model for software engineering and agentic workflows
+Amazon EC2
 Secure and resizable compute capacity for virtually any workload
+[alt]
 What’s new
 Explore new capabilities and the latest technologies
+[alt]
 Customer success stories
 Learn how customers around the world accelerate their cloud
 Featured
@@ -101,8 +108,10 @@ AI Solutions
 Discover curated Solutions that address varied artificial intelligence use cases
 Migration & Modernization Solutions
 Discover curated Solutions that address varied migration and modernization use cases
+[alt]
 What's new
 Explore new capabilities and the latest technologies
+[alt]
 Customer success stories
 Learn how customers around the world accelerate their cloud
 Pricing overview & tools
@@ -206,9 +215,13 @@ AI21 Labs
 AI21 Labs
 On-Demand pricing
 Amazon
+Amazon Ergo
 Amazon Nova
 Amazon Titan
 Other Amazon
+Amazon Ergo
+Amazon Ergo
+Amazon Ergo
 Amazon Nova
 Amazon Nova
 Pricing for Understanding Models
@@ -227,7 +240,7 @@ Amazon Titan
 Other Amazon
 Anthropic
 Note: Starting October 7, 2026, cache read pricing for Claude Sonnet 5.5 is reduced by 50% from the prior rate.
-**Non-GA Models: Access to Claude Mythos 5.1, Claude Mythos 5, and Claude Mythos Preview is gated and requires approval. Contact your Anthropic account team to request access on Bedrock.
+**Non-GA Models: Access to Claude Mythos models is gated and requires approval. Contact your Anthropic account team to request access on Bedrock.
 Anthropic
 On-Demand and Batch pricing
 Reserved Tier Pricing
@@ -403,6 +416,19 @@ $ 0.2987
 Gemma 3 27B
 $ 0.2369
 $ 0.3914
+Region: AWS GovCloud (US-West)
+Google models
+Price per 1M input tokens
+Price per 1M output tokens
+Gemma 4 26B A4B
+$ 0.156
+$ 0.84
+Gemma 4 31B
+$ 0.168
+$ 0.48
+Gemma 4 E2B
+$ 0.048
+$ 0.096
 * Priority tier pricing is at 75% premium to Standard tier pricing
 * Flex tier pricing is at 50% discount to Standard tier pricing
 Luma AI
@@ -719,8 +745,31 @@ $ 2.40
 Moonshot AI
 Moonshot AI
 On-Demand pricing
+Kimi K3.1 Pro - Highspeed
 Kimi 3
 Kimi 2
+Kimi K3.1 Pro - Highspeed
+Inference option
+Input
+Output
+Cache read
+Cache write (30 min)
+Global CRIS
+$4.00
+$20.00
+$0.20
+$5.00
+US CRIS
+$4.40
+$22.00
+$0.22
+$5.50
+IN CRIS
+$4.40
+$22.00
+$0.22
+$5.50
+All prices are per 1 million tokens. Pricing shown is for the Standard tier.
 Kimi 3
 Inference option
 Input
@@ -902,18 +951,9 @@ Frontier Models
 gpt-oss-20b, 120b
 gpt-oss-safeguard 20b, 120b
 Frontier Models
-Select a model below to view detailed pricing, capabilities, and supported regions.
-GPT-6.1 Sol
-GPT-6 Astra
-GPT-6 Sol
-GPT-6 Luna
-Daybreak Red: GPT-5.6 Cyber
-Daybreak Blue: GPT-5.6 Sol
-GPT-5.6 Sol
-GPT-5.6 Terra
-GPT-5.6 Luna
-GPT-5.5
-GPT-5.4
+Note:
+GPT-5.6 Sol is available at promotional pricing through November 30, 2026. Starting December 1, 2026, pricing for GPT-5.6 Sol returns to non-promotional rates.
+GPT-6.2 Astra in Ultrafast mode is available at promotional pricing of 3x the Standard rate through February 28, 2027. Starting March 1, 2027, Ultrafast pricing moves to 6x the Standard rate.
 gpt-oss-20b, 120b
 Standard
 Priority
@@ -1271,10 +1311,31 @@ Pricing
 Resources
 More
 Z AI
+GLM 5.4
 GLM 5.3
 GLM 5
 GLM 4.7
 GLM 4.7 Flash
+GLM 5.4
+On-Demand pricing
+Inference option
+Price per 1M input tokens
+Price per 1M output tokens
+Cache read
+Cache write - 30m
+Global CRIS
+$ 1.40
+$ 4.40
+$ 0.26
+$ 1.75
+US CRIS
+$ 1.54
+$ 4.84
+$ 0.286
+$ 1.925
+All prices are per 1 million tokens. Pricing shown is for the Standard tier.
+* Priority tier pricing is at 75% premium to Standard tier pricing
+* Flex tier and Batch pricing is at 50% discount to Standard tier pricing.
 GLM 5.3
 On-Demand pricing
 Inference option
@@ -1664,7 +1725,7 @@ Number of LLMJudge tokens = 16*N*(P+O+G + Judge prompt)
 Note: This is a generative AI feature; exact output token counts are unknown until runtime and vary based on what the prompt is designed to output.
 Web Search
 Web Search
-Web Search lets your models and agents retrieve current information from the web to ground responses in up-to-date content.  You are charged per query, where a query represents a single web search request.
+Web Search lets your models and agents retrieve current information from the web to ground responses in up-to-date content.  You are charged per call, where a call represents a single web search request.
 Pricing examples
 AI21 labs
 An application developer makes the following API calls to Amazon Bedrock: a request to AI21’s Jurassic-2 Mid model to summarize an input of 10K tokens of input text to an output of 2K tokens.

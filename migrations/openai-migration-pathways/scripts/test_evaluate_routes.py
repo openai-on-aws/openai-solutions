@@ -6,7 +6,7 @@ import tempfile
 import unittest
 import evaluate_routes as engine
 
-DATE='2026-10-14'
+DATE=json.loads(engine.DEFAULT_REGISTRY.read_text())['snapshot_date']
 
 
 class EngineTests(unittest.TestCase):
@@ -123,9 +123,9 @@ class CatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.r=json.loads(engine.DEFAULT_REGISTRY.read_text())
 
-    def test_nine_models_and_snapshots(self):
+    def test_twelve_models_and_snapshots(self):
         engine.validate_registry(self.r,engine.DEFAULT_REGISTRY.parent)
-        self.assertEqual(len(self.r['models']),9)
+        self.assertEqual(len(self.r['models']),12)
         self.assertFalse(any(x in m['base_model_id'] for x in ['oss','daybreak','cyber'] for m in self.r['models']))
         self.assertEqual(set(self.r['target_policy']['allowed_model_names']),{r['model_name'] for r in self.r['routes']})
 

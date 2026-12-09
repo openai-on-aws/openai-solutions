@@ -1,13 +1,19 @@
 # Shared discovery and code-assessment reports
 
 Use this standard for full saved reports. Brief advisory answers stay proportionate
-to the question. Both modes write `assessment.md` and `report-contract.json`.
+to the question. Both modes write `assessment.html` by default and retain `report-contract.json`. Markdown is optional only when requested or for historical replay.
 Code mode also uses assessment-contract.json revision 3 and its existing checks.
 Historical revisions 1 and 2 remain readable.
 
+## HTML authoring and validation
+
+Create a scaffold with `python3 -B scripts/report_format.py OUTPUT_DIRECTORY --title "Migration assessment"` from the plugin root. Author substantive HTML findings inside each section before rendering tables with `verify_report.py --render` (discovery) or `verify_assessment.py --render` (code). The scaffold is intentionally incomplete until findings are added.
+
+Keep the generated comment markers intact. The renderer inserts escaped HTML tables inside their owning sections. Use a complete UTF-8 document, embedded CSS, accessible navigation, responsive table containers and print styles. Do not add active scripts, event attributes, embedded frames or external dependencies. Escape source text before inserting it into HTML. Link evidence by relative paths inside the handoff folder. An HTML report takes precedence if both formats exist; stale HTML cannot fall back to Markdown. Historical `assessment.md` files retain their original heading/marker contract.
+
 ## Main sections
 
-Use these exact level-two headings in order. Each needs substantive findings or
+Use these exact `<h2>` headings in order, each inside its own non-nested `<section>`. Each needs substantive findings or
 an explanation of why it does not apply, beyond the generated tables.
 
 1. `Decision and target-model recommendations`: exact candidate, alternatives,

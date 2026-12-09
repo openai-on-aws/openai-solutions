@@ -14,7 +14,7 @@ codex plugin add openai-migration-pathways@openai-solutions
 For a reproducible installation, pin a published release tag:
 
 ```bash
-codex plugin marketplace add openai-on-aws/openai-solutions --ref openai-migration-pathways-v0.4.2
+codex plugin marketplace add openai-on-aws/openai-solutions --ref openai-migration-pathways-v0.5.0-rc.1
 codex plugin add openai-migration-pathways@openai-solutions
 ```
 
@@ -32,7 +32,7 @@ codex plugin add openai-migration-pathways@openai-solutions
 For a published ZIP, extract it and register its extracted top-level folder instead:
 
 ```bash
-codex plugin marketplace add /absolute/path/to/openai-migration-pathways-0.4.2
+codex plugin marketplace add /absolute/path/to/openai-migration-pathways-0.5.0-rc.1
 codex plugin add openai-migration-pathways@openai-solutions
 ```
 

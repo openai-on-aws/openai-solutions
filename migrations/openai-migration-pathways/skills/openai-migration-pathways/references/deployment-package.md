@@ -5,7 +5,7 @@ Create a portable output directory in the authorized workspace. Do not write gen
 Suggested layout (omit genuinely inapplicable sections and explain why):
 
 ```text
-assessment.md
+assessment.html
 assessment-contract.json
 report-contract.json
 evidence.json
@@ -32,7 +32,7 @@ checksums.sha256
 Follow [assessment-report.md](assessment-report.md) for the mandatory main report
 and complete route/model/API contract. Before sealing a deployment package, run
 `python3 -B scripts/verify_assessment.py OUTPUT_DIRECTORY --package --render`
-from the plugin root. This renders the model and API analysis into assessment.md,
+from the plugin root. This renders the model and API analysis into assessment.html,
 exports deployment/ai-routes.json and checks route links to services, graph nodes
 and implementation capabilities. The package checker now requires this contract;
 an old package needs an explicit assessment upgrade before it can pass.
@@ -137,4 +137,4 @@ New application checks should include an `execution` annotation with `subject` (
 
 New code assessments use revision 3 and pin the exact evaluated registry/evidence. The deployment route export additionally carries the selected candidate ID and gap implementation statuses. Consume those records consistently; design_only gaps are not application implementations. The generated approved-routes.json beside the Responses adapter lists transport configurations, not native schema/tool support or account access. Copy both files if adapting that helper.
 
-The target policy includes only the nine approved core models. GPT-OSS and Daybreak are excluded. The deployment portal's generic foundation-model availability query cannot validate inference profiles or Mantle-only routes and now blocks them explicitly. Supply a scoped account-specific verifier before claiming those routes are deployment-ready.
+The target policy includes only the twelve approved core models. GPT-OSS, Daybreak and Cyber are excluded. The deployment portal's generic foundation-model availability query cannot validate inference profiles or Mantle-only routes and now blocks them explicitly. Supply a scoped account-specific verifier before claiming those routes are deployment-ready.

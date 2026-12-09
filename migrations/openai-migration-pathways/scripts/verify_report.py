@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import report_format
 import evaluate_routes
 
 HEADINGS = (
@@ -324,42 +325,22 @@ def blocks(data, outcomes):
 
 
 def sections(report):
-    starts = []
-    for title in HEADINGS:
-        matches = list(re.finditer(r"^## " + re.escape(title) + r"\s*$", report, re.M))
-        require(len(matches) == 1, "Missing/duplicate report section: " + title)
-        starts.append(matches[0].start())
-    require(starts == sorted(starts), "Shared report sections are out of order")
-    return [(start, starts[i + 1] if i + 1 < len(starts) else len(report)) for i, start in enumerate(starts)]
+    return report_format.sections(report, HEADINGS, "report")
 
 
 def render_report(report, data, outcomes):
-    for name, body in blocks(data, outcomes).items():
-        start, end = sections(report)[SECTIONS[name]]
-        begin, finish = f"<!-- report:{name}:begin -->", f"<!-- report:{name}:end -->"
-        replacement = begin + "\n" + body + "\n" + finish
-        matches = list(re.finditer(re.escape(begin) + r".*?" + re.escape(finish), report, re.S))
-        if matches:
-            m = matches[0]
-            require(len(matches) == 1 and start <= m.start() < m.end() <= end, "Misplaced/duplicate shared table")
-            report = report[:m.start()] + replacement + report[m.end():]
-        else:
-            require(begin not in report and finish not in report, "Broken shared table markers")
-            report = report[:end].rstrip() + "\n\n" + replacement + "\n\n" + report[end:]
-    return report
+    return report_format.insert_blocks(report, blocks(data, outcomes), SECTIONS, "report", HEADINGS)
 
 
 def audit(root, render=False, historical=False):
     root = Path(root)
     data = load(local(root, "report-contract.json"))
     outcomes = validate(root, data, historical=historical)
-    path = local(root, "assessment.md")
+    path = report_format.report_path(root)
     report = path.read_text(encoding="utf-8")
     expected = render_report(report, data, outcomes)
     for start, end in sections(expected):
-        content = re.sub(r"<!-- (?:report|assessment):.*?:begin -->.*?<!-- (?:report|assessment):.*?:end -->",
-                         "", expected[start:end], flags=re.S).split("\n", 1)[-1].strip()
-        require(content and not re.fullmatch(r"\[[^\]]+\]\([^)]+\)[.]?", content),
+        require(report_format.substantive(expected, start, end),
                 "Report sections need findings or a substantive not-applicable explanation")
     if render:
         path.write_text(expected, encoding="utf-8")

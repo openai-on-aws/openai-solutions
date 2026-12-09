@@ -1,6 +1,6 @@
 # Bedrock application adapters
 
-The Responses JSON adapter reads the generated `approved-routes.json` alongside `bedrock_json_agent.py`. Copy both into the application. Its exact model/endpoint/Region/scope choices come from the reviewed nine-model catalog. Use a full model slug such as `gpt-6.1-sol`; legacy aliases `sol`, `terra` and `luna` retain their GPT-5.6 meaning. Do not infer identifiers from a family name.
+The Responses JSON adapter reads the generated `approved-routes.json` alongside `bedrock_json_agent.py`. Copy both into the application. Its exact model/endpoint/Region/scope choices come from the versioned reviewed target policy. Use a full model slug such as `gpt-6.2-sol`; legacy aliases `sol`, `terra` and `luna` retain their GPT-5.6 meaning. Do not infer identifiers from a family name.
 
 `inference_scope` accepts `in-region`, `us`, `in` or `global` only when the exact catalog route exists. Provisional entry Regions are excluded from this transport export. New catalog support does not establish account access or application feature parity. The adapter is a non-streaming Responses helper with application-owned history and local validation/repair. It does not implement native schema enforcement, hosted tools, streaming, or distributed state. A request-time token supplier remains required for credential refresh.
 

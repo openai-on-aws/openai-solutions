@@ -23,7 +23,7 @@ Install the local repository using the instructions in [INSTALL.md](../INSTALL.m
 
 1. Bump both plugin manifests and update release notes, installation examples and recorded validation. A catalog update also requires the evidence review/regeneration procedure.
 2. Merge the reviewed pull request after the required checks and licensing review.
-3. Create a tag named `openai-migration-pathways-v<VERSION>` on the reviewed commit in the canonical repository. For this candidate, the tag is `openai-migration-pathways-v0.4.2`.
+3. Create a tag named `openai-migration-pathways-v<VERSION>` on the reviewed commit in the canonical repository. For this candidate, the tag is `openai-migration-pathways-v0.5.0-rc.1`.
 4. The workflow verifies that the tag matches the manifest version and its commit belongs to `main`, reruns checks, and creates the GitHub Release with the ZIP and `.zip.sha256`. Only the release job has repository write permission; fork runs never publish a canonical release.
 5. Test a fresh installation using the published tag and the bundled example. Record the installed version and compare its files with the release archive.
 

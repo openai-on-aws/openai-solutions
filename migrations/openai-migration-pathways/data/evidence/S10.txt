@@ -1,13 +1,12 @@
 
 
 # Client-side tool use
-<a name="tool-use-client-side"></a>
 
 If you use the Responses API, Chat Completions API, Converse API, or InvokeModel API to send the request, then the model uses client-side tool calling. This means that in your code, you call the tool on the model's behalf. In this scenario, assume the tool implementation is an API. The tool could just as easily be a database, Lambda function, or some other software. You decide how you want to implement the tool. You then continue the conversation with the model by supplying a message with the result from the tool. Finally, the model generates a response for the original message that includes the tool results that you sent to the model.
 
 Let us define the tool we will use for tool use. The following Python examples show how to use a tool that returns the most popular song on a fictional radio station.
 
-```
+```python
 def get_most_popular_song(station_name: str) -> str:
     stations = {
         "Radio Free Mars": "Starman – David Bowie",
@@ -21,7 +20,7 @@ def get_most_popular_song(station_name: str) -> str:
 
 You can use the [Function calling](https://platform.openai.com/docs/guides/function-calling) feature provided by OpenAI to call this tool. Responses API is OpenAI's preferred API. Here is the Python code for Responses API for client-side tooling:
 
-```
+```python
 from openai import OpenAI
 import json
 
@@ -72,7 +71,7 @@ if response.output and response.output[0].content:
 
 You can use the Chat Completions API also. Here is the Python code for using Chat Completions:
 
-```
+```python
     from openai import OpenAI
 import json
 
@@ -122,7 +121,7 @@ For more details on the using Function Calling on Responses API and Chat Complet
 
 You can use the [Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html) to let a model use a tool in a conversation. The following Python examples show how to use a tool that returns the most popular song on a fictional radio station.
 
-```
+```python
 # Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
 """Shows how to use tools with the Converse API and the Cohere Command R model."""
@@ -287,12 +286,24 @@ If a model doesn't support the setting that you send, the request fails with a `
 
 A model that doesn't support tool use at all fails with `This model doesn't support tool use.` for every `toolChoice` setting, including `auto`.
 
+**Tool use with response streaming**
+
+Support for tool use and support for response streaming are independent capabilities. Most models that support tool use also accept a `toolConfig` field on `ConverseStream`, but the following models accept tools only on the non-streaming `Converse` operation and reject them on `ConverseStream` with `This model doesn't support tool use in streaming mode.`:
++ Llama 3.1 8B Instruct, Llama 3.1 70B Instruct, and Llama 3.3 70B Instruct
++ Llama 4 Scout 17B Instruct and Llama 4 Maverick 17B Instruct
++ Mistral Large 1 (24.02), Mistral Large 2 (24.07), and Pixtral Large (25.02)
++ Writer Palmyra X4 and Writer Palmyra X5
+
+Response streaming itself works with all of these models. Only the combination of streaming and tool use is unsupported. If you need tool use with one of them, call `Converse` instead.
+
 **About the tool use ID**
 
 Each tool request in a response carries a `toolUseId` that identifies that request. You echo the same value back in the corresponding `toolResult` block so that the model can match the result to the request. How Amazon Bedrock produces this value depends on the kind of tool and on the model:
 + For tools that you define in `toolConfig`, Amazon Bedrock generates the value. It is a randomly generated identifier prefixed with `tooluse_`, and it is not produced by, or derived from, the model's output.
-+ For Amazon Bedrock server-side tools and MCP tools, Amazon Bedrock computes the value deterministically from the tool request rather than generating it randomly.
-+ For some models, the identifier that the model provider returns is passed through unchanged.
++ For Amazon Bedrock server-side tools and MCP tools, Amazon Bedrock computes the value deterministically from the tool request rather than generating it randomly. The value still carries the `tooluse_` prefix.
++ For some models, the identifier that the model provider returns is passed through unchanged. Such a value uses the provider's own format, does not carry the `tooluse_` prefix, and can contain text derived from your request, such as the name of the tool.
+
+To tell the two apart at runtime, check the prefix. Every identifier that Amazon Bedrock generates begins with `tooluse_` followed by 22 characters. An identifier that does not begin with `tooluse_` came from the model provider. This behavior can differ between models in the same family, so test the specific model that you call.
 
 **Important**  
 If your application redacts model-generated content, for example to meet compliance obligations for protected health information, do not assume that `toolUseId` is generated by Amazon Bedrock for every model. Treat the value as model-derived unless you have confirmed the behavior for the specific model that you call.

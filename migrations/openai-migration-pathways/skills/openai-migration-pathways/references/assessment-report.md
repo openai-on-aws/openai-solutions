@@ -29,7 +29,7 @@ not silently become a GPT-OSS substitution.
 
 ## Main assessment
 
-Write `assessment.md` with these level-two headings in this order. Additional
+Write `assessment.html` by default, following the HTML scaffold and section rules in shared-report.md. Use these exact `<h2>` headings in this order. Additional
 subsections are welcome. Each section needs substantive findings, or a reason it
 does not apply. A link to another artifact alone is insufficient.
 
@@ -110,7 +110,7 @@ Root:
 - `evidence_policy`: `repository_only` or `repository_and_official_docs`.
 - `model_policy`: `allowed_providers` (string list, empty if unrestricted; use
   `["openai"]` for OpenAI-only) and `constraint` (user's model/family constraints,
-  including the exclusion of GPT-OSS and Daybreak). The checker enforces provider IDs; review
+  including the exclusion of GPT-OSS, Daybreak and Cyber). The checker enforces provider IDs; review
   family/model constraints semantically.
 - `coverage`: `status` (`complete` or `partial`), `scope` (text),
   `reviewed_paths` (nonempty string list), `discovery_evidence` (nonempty package
@@ -201,7 +201,7 @@ but must display its omissions and must not claim complete repository coverage.
 
 ## Revision 2: route decisions and gap designs
 
-Release 0.4.0 introduced `assessment_revision: 2`; release 0.4.1 uses revision 3, retaining all revision-2 fields and adding the shared report contract. The base contract name is unchanged. Earlier revision-1 and revision-2 artifacts remain historically readable. Approved targets are the nine models in `data/capabilities.json`; source inventory is not limited to those models.
+Release 0.4.0 introduced `assessment_revision: 2`; release 0.4.1 uses revision 3, retaining all revision-2 fields and adding the shared report contract. The base contract name is unchanged. Earlier revision-1 and revision-2 artifacts remain historically readable. Approved targets are the models in the versioned target policy in `data/capabilities.json`; source inventory is not limited to those models.
 
 Each AI route has `route_selection`: `selected_candidate_id` (exact evaluation row ID, nullable if unresolved), `rationale`, `tradeoffs`, `alternatives` (list), and `next_validation`. Rank mandatory compatibility before optional preferences. Do not infer measured quality, latency or total cost from the order of rows. Record why the selected candidate fits the actual source behavior and why alternatives were excluded or deferred.
 

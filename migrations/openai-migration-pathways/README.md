@@ -1,8 +1,8 @@
 # OpenAI Migration Pathways
 
-OpenAI Migration Pathways is a Codex plugin that helps teams assess and plan migrations from Azure OpenAI or direct OpenAI integrations to Amazon Bedrock. Starting from customer requirements or a code repository, it identifies workloads and dependencies, evaluates model, API, and Region combinations against an evidence-based compatibility catalog, and checks requirements such as residency, caching, streaming, structured outputs, and tool use. It generates a standardized migration report with route recommendations, gaps and blockers, proposed orchestration, Azure-to-AWS service mappings, and validation steps. When requested, it also prepares architecture diagrams, application changes, and deployment artifacts, while recording assumptions, implementation status, and readiness for deployment.
+OpenAI Migration Pathways is a Codex plugin that helps teams assess and plan migrations from Azure OpenAI or direct OpenAI integrations to Amazon Bedrock. Starting from customer requirements or a code repository, it identifies workloads and dependencies, evaluates model, API, and Region combinations against an evidence-based compatibility catalog, and checks requirements such as residency, caching, streaming, structured outputs, and tool use. It generates an HTML migration report by default with route recommendations, gaps and blockers, proposed orchestration, Azure-to-AWS service mappings, and validation steps. When requested, it also prepares architecture diagrams, application changes, and deployment artifacts, while recording assumptions, implementation status, and readiness for deployment.
 
-See [installation](INSTALL.md), [the catalog](docs/compatibility-catalog.md), [release notes](docs/release-0.4.2.md), and [refresh procedure](docs/refreshing-evidence.md).
+See [installation](INSTALL.md), [the catalog](docs/compatibility-catalog.md), [release notes](docs/release-0.5.0-rc.1.md), and [refresh procedure](docs/refreshing-evidence.md).
 
 ## How to use it
 
@@ -85,6 +85,10 @@ The plugin combines **Codex analysis with a deterministic compatibility evaluato
 The evaluator checks those constraints against `data/capabilities.json`, which contains model capabilities backed by dated AWS and OpenAI documentation. It evaluates each exact **model + endpoint + API + Region + routing configuration** against the complete feature combination. Results are classified as **YES** (documented compatibility), **NO** (incompatible), **VERIFY** (unresolved evidence), or **ORCHESTRATED** (requires an accepted application workaround).
 
 Codex uses these results, customer preferences and documented tradeoffs to propose a route and migration plan. Gaps become concrete application changes, orchestration designs, Azure-to-AWS mappings and validation tasks, while original incompatibilities remain visible. Report validators check consistency between the recommendations, saved evaluations and evidence. Account access, model quality, performance and deployment readiness require separate verification.
+
+## Current candidate
+
+Version 0.5.0-rc.1 adds GPT-6.2 Astra, GPT-6.2 Sol and GPT-6.1 Terra; refreshes evidence through December 9, 2026; and separates managed-agent preview from inference. Historical Markdown reports and v2 evaluations remain reproducible. [Open the example HTML report](examples/discovery-report/assessment.html).
 
 ## Example scenarios
 

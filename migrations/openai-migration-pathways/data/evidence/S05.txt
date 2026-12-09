@@ -1,7 +1,6 @@
 
 
 # Responses API
-<a name="inference-responses-api"></a>
 
 Amazon Bedrock provides the OpenAI Responses API on both the `bedrock-runtime` and `bedrock-mantle` endpoints. Use `bedrock-runtime` for new applications. Use `bedrock-mantle` only when a model or capability that you require isn't available on `bedrock-runtime`.
 
@@ -78,7 +77,7 @@ The OpenAI-compatible Models API is available on `bedrock-mantle`. For complete 
 ------
 #### [ OpenAI SDK (Python) ]
 
-```
+```python
 # List all available models using the OpenAI SDK
 # Requires OPENAI_API_KEY and OPENAI_BASE_URL environment variables
 
@@ -97,7 +96,7 @@ for model in models.data:
 
 Make a GET request to `/v1/models`:
 
-```
+```bash
 # List all available models
 # Requires OPENAI_API_KEY and OPENAI_BASE_URL environment variables
 
@@ -133,7 +132,7 @@ Not all models support the Responses API on both endpoints. Check the endpoint-s
 ### How the Responses API stores conversation state
 <a name="bedrock-mantle-responses-state"></a>
 
-The Responses API can use stored state to enable multi-turn conversations and let you reference previous turns through the `previous_response_id` parameter. Storage is enabled by default but can be disabled per request through the `store` parameter. Stored responses are scoped by Project. A response from one Project cannot be used as the previous response or read in a second Project. For more information about Projects, see [Projects (OpenAI-compatible)](projects.md).
+The Responses API can use stored state to enable multi-turn conversations and let you reference previous turns through the `previous_response_id` parameter. Storage is enabled by default but can be disabled per request through the `store` parameter. Stored responses are scoped by Project. A response from one Project cannot be used as the previous response or read in a second Project. For more information about Projects, see [Projects](projects.md).
 + When `store` is `true` (the default), Amazon Bedrock retains the response, including the input and output, for 30 days. During this window you can chain follow-up requests by passing `previous_response_id` and retrieve the response with `GET /v1/responses/{id}` on `bedrock-mantle`, or `GET /openai/v1/responses/{id}` on `bedrock-runtime`. After 30 days, the response is automatically deleted and is no longer retrievable.
 + When `store` is `false`, Amazon Bedrock does not retain any data from the request or response. The `previous_response_id` parameter cannot be used to continue the conversation.
 
@@ -149,7 +148,7 @@ To create a response, choose an example for your endpoint. The `bedrock-runtime`
 ------
 #### [ bedrock-runtime: OpenAI SDK (Python) ]
 
-```
+```python
 from openai import OpenAI
 
 client = OpenAI()
@@ -166,7 +165,7 @@ print(response)
 
 Make a POST request to `/openai/v1/responses`:
 
-```
+```bash
 curl -X POST "$OPENAI_BASE_URL/responses" \
    -H "Content-Type: application/json" \
    -H "Authorization: Bearer $OPENAI_API_KEY" \
@@ -179,7 +178,7 @@ curl -X POST "$OPENAI_BASE_URL/responses" \
 ------
 #### [ bedrock-mantle: OpenAI SDK (Python) ]
 
-```
+```python
 # Create a basic response using the OpenAI SDK
 # Requires OPENAI_API_KEY and OPENAI_BASE_URL environment variables
 
@@ -202,7 +201,7 @@ print(response)
 
 Make a POST request to `/v1/responses`:
 
-```
+```bash
 # Create a basic response
 # Requires OPENAI_API_KEY and OPENAI_BASE_URL environment variables
 
@@ -227,7 +226,7 @@ To receive response events incrementally, choose an example for your endpoint.
 ------
 #### [ bedrock-runtime: OpenAI SDK (Python) ]
 
-```
+```python
 from openai import OpenAI
 
 client = OpenAI()
@@ -247,7 +246,7 @@ for event in stream:
 
 Make a POST request to `/openai/v1/responses` with `stream` set to `true`:
 
-```
+```bash
 curl -X POST "$OPENAI_BASE_URL/responses" \
    -H "Content-Type: application/json" \
    -H "Authorization: Bearer $OPENAI_API_KEY" \
@@ -261,7 +260,7 @@ curl -X POST "$OPENAI_BASE_URL/responses" \
 ------
 #### [ bedrock-mantle: OpenAI SDK (Python) ]
 
-```
+```python
 # Stream response events incrementally using the OpenAI SDK
 # Requires OPENAI_API_KEY and OPENAI_BASE_URL environment variables
 
@@ -284,7 +283,7 @@ for event in stream:
 
 Make a POST request to `/v1/responses` with `stream` set to `true`:
 
-```
+```bash
 # Stream response events incrementally
 # Requires OPENAI_API_KEY and OPENAI_BASE_URL environment variables
 
@@ -328,11 +327,15 @@ Two condition keys let a policy on either resource constrain the other. The infe
 **Behavior differences**
 + **Requests are always synchronous.** `background=true` is rejected with a 400 error. The `store` parameter is unaffected and keeps its default of `true`, so stored, multi-turn conversations work normally.
 + **`model` is required on every request**, including one that supplies `previous_response_id`. This differs from the OpenAI Responses API specification and from `bedrock-mantle`, where the model can be omitted and inherited from the previous response. The model is part of what the request is authorized against, so it has to be named in the request itself.
-+ **Server-side tool use and pre-configured tools aren't available**, including [web search](web-search.md). Client-side tool use works on both endpoints.
-+ **Only the default project is supported.** The `OpenAI-Project` header is accepted only as `default` or as your own default project ARN; any other value is rejected. See [Projects (OpenAI-compatible)](projects.md).
++ **Server-side tool use and pre-configured tools aren't available**, except [web search](web-search.md) for supported models. Client-side tool use works on both endpoints.
++ **Only the default project is supported.** The `OpenAI-Project` header is accepted only as `default` or as your own default project ARN; any other value is rejected. See [Projects](projects.md).
 + **Application inference profiles aren't supported.** A request that names one as its inference target is rejected with a 400 error. System, geographic, and global inference profiles work normally.
 + **[Guardrails](guardrails.md) are supported.** Set the `X-Amzn-Bedrock-GuardrailIdentifier` and `X-Amzn-Bedrock-GuardrailVersion` request headers. With the OpenAI SDK, pass these values through `extra_headers`. For more information, see [Test your guardrail](guardrails-test.md).
 + **A stored response belongs to the AWS Region that served it.** Retrieving, canceling, or deleting it, and continuing the conversation with `previous_response_id`, are all handled by that Region. A response ID that can't be found — because it never existed, belongs to another account, or was never stored — returns the same 404 error in every case.
+
+**Watermarking**
+
+OpenAI GPT models add a text watermark to their output when a request to the `bedrock-runtime` or `bedrock-mantle` endpoint sets the `x-openai-watermark` header to `true`. With the OpenAI SDK, pass the header in `extra_headers` for a single request, as you do for the guardrail headers, or in `default_headers` for every request from a client. Support depends on the model, speed tier, and Region. For the models that support the watermark and its limits, see [Watermarking in Amazon Bedrock](watermarking.md).
 
 **Monitoring and cost**
 

@@ -39,7 +39,7 @@ class WorkbookParityTests(unittest.TestCase):
         cls.s=read_sheets(evaluate_routes.DEFAULT_REGISTRY.parent.parent/'assets/workbooks/openai-bedrock-feature-availability-matrix.xlsx')
 
     def test_every_route_row(self):
-        self.assertEqual(set(self.s),{'Overview','Routes','Features','Rules','Pricing','Evidence'})
+        self.assertEqual(set(self.s),{'Overview','Routes','Features','Rules','Pricing','Evidence','Managed agents'})
         for i,r in enumerate(self.r['routes'],7):
             for col,key in [('B','model_name'),('C','endpoint'),('D','api'),('E','inference_mode'),('F','partition'),('G','model_id')]:
                 self.assertEqual(self.s['Routes'][f'{col}{i}'],r[key])
@@ -65,6 +65,11 @@ class WorkbookParityTests(unittest.TestCase):
             self.assertEqual(self.s['Evidence'][f'A{i}'],source['id'])
             self.assertEqual(self.s['Evidence'][f'E{i}'],source['url'])
             self.assertEqual(self.s['Evidence'][f'D{i}'][:10],source['checked_at'][:10])
+
+    def test_managed_agent_contract(self):
+        for i,(feature,c) in enumerate(self.r['managed_agent_service']['features'].items(),7):
+            self.assertEqual(self.s['Managed agents'][f'A{i}'],feature)
+            self.assertEqual(self.s['Managed agents'][f'B{i}'],c['status'])
 
     def test_summary_formula_results(self):
         for i,m in enumerate(self.r['models'],7):

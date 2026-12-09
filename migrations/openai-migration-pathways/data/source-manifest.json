@@ -238,5 +238,75 @@
     "id": "AWS-TOOL-USE",
     "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.md",
     "publisher": "aws"
+  },
+  {
+    "id": "AWS-62-ASTRA",
+    "publisher": "aws",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-astra.md"
+  },
+  {
+    "id": "AWS-62-SOL",
+    "publisher": "aws",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-sol.md"
+  },
+  {
+    "id": "AWS-61-TERRA",
+    "publisher": "aws",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-1-terra.md"
+  },
+  {
+    "id": "AWS-BMA",
+    "publisher": "aws",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-managed-agents-openai.md"
+  },
+  {
+    "id": "AWS-BMA-DIFF",
+    "publisher": "aws",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-managed-agents-openai-differences.md"
+  },
+  {
+    "id": "AWS-WATERMARK",
+    "publisher": "aws",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/watermarking.md"
+  },
+  {
+    "id": "AWS-PSP",
+    "publisher": "aws",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/openai-private-safety-processing.md"
+  },
+  {
+    "id": "AWS-HISTORY",
+    "publisher": "aws",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-ug-doc-history.md"
+  },
+  {
+    "id": "OAI-GPT-6.2-ASTRA",
+    "publisher": "openai",
+    "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra.md"
+  },
+  {
+    "id": "OAI-GPT-6.2-SOL",
+    "publisher": "openai",
+    "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md"
+  },
+  {
+    "id": "OAI-GPT-6.1-TERRA",
+    "publisher": "openai",
+    "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md"
+  },
+  {
+    "id": "OAI-LATEST",
+    "publisher": "openai",
+    "url": "https://developers.openai.com/api/docs/guides/latest-model.md"
+  },
+  {
+    "id": "OAI-CHANGELOG",
+    "publisher": "openai",
+    "url": "https://developers.openai.com/api/docs/changelog.md"
+  },
+  {
+    "id": "OAI-BMA",
+    "publisher": "openai",
+    "url": "https://developers.openai.com/api/docs/guides/agents-api/bedrock-managed-agents.md"
   }
 ]

@@ -17,6 +17,17 @@ def outputs(r):
     text+=table(['Model','AWS context tokens','AWS max output','Sources'],[[m['name'],m['limits']['context_tokens'],m['limits']['max_output_tokens'],', '.join(m['evidence_sources'])] for m in r['models']])+'\n\n'
     text+='## Exact route definitions\n\n'
     text+=table(['Model','Endpoint','API','Routing','Partition','Entry Regions','Implicit cache','Explicit cache','Schema','Inline safety'],[[x['model_name'],x['endpoint'],x['api'],x['model_id'],x['partition'],', '.join(x['entry_regions']),x['cache']['implicit']['status'],x['cache']['explicit']['status'],x['features']['structured_outputs']['status'],x['features']['inline_guardrails']['status']] for x in r['routes']])+'\n\n'
+    if 'managed_agent_service' in r:
+        agent=r['managed_agent_service']
+        text+='## Managed-agent service (preview)\n\n'
+        text+='This is a separate service contract, not an inference route. Exact model/profile qualification remains VERIFY.\n\n'
+        text+=table(['Property','Value'],[
+            ['Endpoint',agent['base_url_template']],['API path',agent['inference_path']],
+            ['Signing service',agent['signing_service']],['Regions',', '.join(agent['entry_regions'])],
+            ['Execution environments',', '.join(agent['execution_environments'])],
+            ['MCP transports',', '.join(agent['mcp_transports'])],
+            ['Model qualification',agent['model_qualification']],['Session retention',agent['session_retention']]])+'\n\n'
+        text+=table(['Feature','Status','Evidence'],[[key,value['status'],', '.join(value['sources'])] for key,value in agent['features'].items()])+'\n\n'
     text+='## Documentation differences\n\n'+''.join('- '+c['model']+' / '+c['field']+': '+c['resolution']+' Sources: '+', '.join(c['sources'])+'.\n' for c in r['conflicts'])
     text+='\n## Sources\n\n'+table(['ID','Scope','Retrieved','Official documentation'],[[s['id'],s['scope'],s['checked_at'][:10],s['url']] for s in r['sources']])+'\n'
     routes=[]
