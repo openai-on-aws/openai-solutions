@@ -57,7 +57,7 @@ def fetch(source, output):
         if not source["id"].replace("-", "").replace(".", "").isalnum():
             raise ValueError("Invalid source ID")
         opener = urllib.request.build_opener(Redirect())
-        request = urllib.request.Request(source["url"], headers={"User-Agent": "MigrationEvidence/0.4"})
+        request = urllib.request.Request(source["url"], headers={"User-Agent": "MigrationEvidence/0.5"})
         with opener.open(request, timeout=30) as response:
             raw = response.read(15_000_001)
             if len(raw) > 15_000_000:

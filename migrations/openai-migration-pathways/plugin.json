@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openai-migration-pathways",
-  "version": "0.4.2",
-  "description": "Assess nine approved OpenAI Bedrock targets with linked routes, gaps, orchestration and Azure-to-AWS service mappings.",
+  "version": "0.5.0-rc.2",
+  "description": "Assess twelve approved OpenAI Bedrock targets with linked routes, gaps, orchestration and Azure-to-AWS service mappings.",
   "author": {
     "name": "Sudeesh and EB Khiyami"
   },
@@ -11,7 +11,7 @@
       "interface": {
         "displayName": "OpenAI Migration Pathways",
         "shortDescription": "Discover migration paths, then assess and port code.",
-        "longDescription": "Discover migration paths and assess repositories against nine approved OpenAI Bedrock targets. Produce a common nine-section report with evidence-backed routes, gaps/blockers, orchestration designs and Azure-to-AWS mappings; prepare migration artifacts with explicit readiness limits.",
+        "longDescription": "Discover migration paths and assess repositories against twelve approved OpenAI Bedrock targets. Produce a nine-section HTML report with requirement-linked AWS gap plans, relevant orchestration, service mappings and source/target architecture for code assessments. Keep unresolved requirements and readiness limits explicit.",
         "developerName": "Sudeesh and EB Khiyami",
         "category": "Developer Tools",
         "capabilities": [],

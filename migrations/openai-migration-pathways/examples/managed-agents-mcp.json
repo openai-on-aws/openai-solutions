@@ -1,0 +1,22 @@
+{
+  "contract_type": "managed_agent",
+  "models": [
+    "GPT-6.2 Sol"
+  ],
+  "entry_regions": [
+    "us-east-1"
+  ],
+  "geography": "US",
+  "endpoints": [
+    "bedrock"
+  ],
+  "apis": [
+    "agents"
+  ],
+  "required_features": [
+    "remote_mcp",
+    "durable_sessions"
+  ],
+  "execution_environment": "none",
+  "mcp_transport": "gateway"
+}

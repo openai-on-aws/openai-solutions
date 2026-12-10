@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import report_format
 from urllib.parse import urlparse
 import verify_report
 
@@ -124,8 +125,8 @@ def validate(root, data, package=False, historical=False):
         require(model.get("verification") in {"documented", "unverified", "blocked"},
                 f"{ident}: invalid model verification")
         if revision >= 2 and model.get("model_id"):
-            base_id = re.sub(r"^(us|in|global)\.", "", model["model_id"])
-            require(base_id in approved["allowed_base_model_ids"], f"{ident}: target outside approved nine-model catalog")
+            base_id = re.sub(r"^(us-gov|us|in|global)\.", "", model["model_id"])
+            require(base_id in approved["allowed_base_model_ids"], f"{ident}: target outside approved target policy-model catalog")
         refs = model.get("official_evidence")
         require(isinstance(refs, list), f"{ident}: missing official evidence list")
         require(policy != "repository_only" or not refs, "Official evidence violates repository-only policy")
@@ -147,8 +148,12 @@ def validate(root, data, package=False, historical=False):
         if model["verification"] == "documented":
             require(text(model.get("model_id")) and claims == CLAIMS,
                     f"{ident}: documented model lacks exact ID/route evidence")
-            require(model["endpoint"] in {"bedrock-runtime", "bedrock-mantle"},
+            require(model["endpoint"] in {"bedrock-runtime", "bedrock-mantle", "bedrock"},
                     f"{ident}: documented Bedrock decision has an unknown endpoint")
+            if model["endpoint"] == "bedrock":
+                require(model.get("contract_type") == "managed_agent" and model["api"] == "agents"
+                        and model["inference_path"] == "/openai/v1/agents",
+                        f"{ident}: bedrock endpoint requires the separate managed-agent contract")
             base = urlparse(model["base_url"])
             require(base.scheme == "https" and base.hostname
                     and base.hostname.startswith(model["endpoint"] + "." + model["region"] + "."),
@@ -341,33 +346,11 @@ def deployment_routes(data):
 
 
 def sections(report):
-    positions = []
-    for title in HEADINGS:
-        matches = list(re.finditer(r"^## " + re.escape(title) + r"\s*$", report, re.M))
-        require(len(matches) == 1, f"Missing/duplicate assessment section: {title}")
-        positions.append(matches[0].start())
-    require(positions == sorted(positions), "Assessment sections are out of order")
-    return [(start, positions[i + 1] if i + 1 < len(positions) else len(report))
-            for i, start in enumerate(positions)]
+    return report_format.sections(report, HEADINGS, "assessment")
 
 
 def render_report(report, data):
-    for name, body in blocks(data).items():
-        start, end = sections(report)[BLOCK_SECTIONS[name]]
-        begin = f"<!-- assessment:{name}:begin -->"
-        finish = f"<!-- assessment:{name}:end -->"
-        block = f"{begin}\n{body}\n{finish}"
-        pattern = re.escape(begin) + r".*?" + re.escape(finish)
-        found = list(re.finditer(pattern, report, re.S))
-        if found:
-            require(len(found) == 1 and start <= found[0].start() < found[0].end() <= end,
-                    f"Misplaced/duplicate generated block: {name}")
-            match = found[0]
-            report = report[:match.start()] + block + report[match.end():]
-        else:
-            require(begin not in report and finish not in report, f"Broken block: {name}")
-            report = report[:end].rstrip() + "\n\n" + block + "\n\n" + report[end:]
-    return report
+    return report_format.insert_blocks(report, blocks(data), BLOCK_SECTIONS, "assessment", HEADINGS)
 
 
 def audit(root, package=False, render=False, historical=False):
@@ -375,7 +358,7 @@ def audit(root, package=False, render=False, historical=False):
     data = load(root / "assessment-contract.json")
     # Validate content before writing generated artifacts.
     validate(root, data, historical=historical)
-    report_path = root / "assessment.md"
+    report_path = report_format.report_path(root)
     report = report_path.read_text(encoding="utf-8")
     expected = render_report(report, data)
     if data.get("assessment_revision", 1) >= 3:
@@ -391,10 +374,8 @@ def audit(root, package=False, render=False, historical=False):
                 json.dumps(deployment_routes(data), indent=2) + "\n", encoding="utf-8")
     require(report == expected, "Assessment tables missing/stale; run verify_assessment.py --render")
     for start, end in sections(report):
-        content = re.sub(r"<!-- (?:assessment|report):.*?:begin -->.*?<!-- (?:assessment|report):.*?:end -->",
-                         "", report[start:end], flags=re.S).split("\n", 1)[-1].strip()
-        require(content and not re.fullmatch(r"\[[^\]]+\]\([^)]+\)[.]?", content),
-                "Assessment section needs findings, not only a generated table/link")
+        require(report_format.substantive(report, start, end),
+                "Report sections need findings or a substantive not-applicable explanation")
     if package:
         validate(root, data, package=True, historical=historical)
     return data

@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 from pathlib import Path
 import re
+import report_format
 
 _renderer_spec = importlib.util.spec_from_file_location(
     "migration_package_renderer",
@@ -36,7 +37,6 @@ _assessment_spec.loader.exec_module(_assessment)
 
 LEVELS = ["source_only", "statically_checked", "build_verified", "deployment_verified"]
 REQUIRED = [
-    "assessment.md",
     "assessment-contract.json",
     "deployment/ai-routes.json",
     "evidence.json",
@@ -112,6 +112,7 @@ def qualifies_for_stage(check, category):
 
 def audit(root):
     artifacts = files(root)
+    report_format.report_path(root)
     for name in REQUIRED:
         require(
             name in artifacts and artifacts[name].strip(), f"Missing artifact: {name}"

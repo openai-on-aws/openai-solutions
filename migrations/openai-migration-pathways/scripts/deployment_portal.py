@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import html
+import report_format
 import importlib.util
 import json
 import os
@@ -126,7 +127,7 @@ class Deployment:
                 need(ident in m['approved_ids'], 'Model ID is not approved by this assessment')
                 need(m['endpoint'] in ('bedrock-runtime', 'bedrock-mantle'), 'Unsupported model endpoint')
                 need(m.get('route_verified') is True, 'Endpoint and API compatibility remain unverified')
-                need(not ident.startswith(('us.', 'in.', 'global.')) and m['endpoint'] == 'bedrock-runtime',
+                need(not ident.startswith(('us.', 'us-gov.', 'in.', 'global.')) and m['endpoint'] == 'bedrock-runtime',
                      'This portal verifier supports foundation-model IDs only; a profile/Mantle route needs an account-specific verifier. Do not substitute a model.')
                 result = self.aws(values, 'bedrock', 'get-foundation-model-availability', '--model-id', ident)
                 need(result.get('authorizationStatus') == 'AUTHORIZED' and result.get('regionAvailability') == 'AVAILABLE'
@@ -229,8 +230,18 @@ def export_page(package, output):
     page = page.replace('<script>', '<script type="application/json" id="package-data">' + embedded + '</script><script>', 1)
     (output / 'deployment.html').write_text(page)
     report = '<!doctype html><html lang="en"><meta charset="utf-8"><title>AWS migration assessment</title><style>body{max-width:1000px;margin:48px auto;padding:24px;font:16px system-ui;color:#172b3a}pre{white-space:pre-wrap;line-height:1.6}a{display:inline-block;padding:16px;background:#0069bd;color:white;border-radius:6px}</style><h1>AWS migration assessment</h1><pre>'
-    report += html.escape((package / 'assessment.md').read_text()) + '</pre><a href="deployment.html">' + status['button'] + '</a></html>'
+    primary = report_format.report_path(package).read_text(encoding='utf-8')
+    if report_format.is_html(primary):
+        report_format.sections(primary)
+        report = primary.replace('</body>', '<footer><a href="deployment.html">' + status['button'] + '</a></footer></body>')
+    else:
+        report += html.escape(primary) + '</pre><a href="deployment.html">' + status['button'] + '</a></html>'
     (output / 'report.html').write_text(report)
+    for name in ("architecture.json", "migration-deployment-architecture.svg", "migration-deployment-architecture.drawio"):
+        source = package / "architecture" / name
+        if source.is_file():
+            (output / "architecture").mkdir(exist_ok=True)
+            shutil.copy2(source, output / "architecture" / name)
     return output / 'report.html'
 
 def serve(deployment, port=0):
@@ -260,7 +271,8 @@ def serve(deployment, port=0):
             if self.path == '/assessment' and self.headers.get('X-Portal-Token') == token:
                 try:
                     status = deployment.status()
-                    return self.reply(dict(assessment=(deployment.package / 'assessment.md').read_text(),
+                    return self.reply(dict(assessment=report_format.report_path(deployment.package).read_text(encoding='utf-8'),
+                                           format=report_format.report_path(deployment.package).suffix,
                                            button=status['button'], readiness=status['readiness']))
                 except Exception as exc:
                     return self.reply({'error': str(exc)}, 400)

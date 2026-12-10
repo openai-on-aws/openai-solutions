@@ -24,7 +24,7 @@ If the customer asks a narrow factual question, answer it directly with current 
 
 ## Preliminary discovery report
 
-For a full saved report, follow [shared-report.md](shared-report.md): use the same nine sections as code assessment, save report-contract.json, and render/check the four linked tables. Section 8 is the central gap/blocker register; section 5 contains orchestration designs and section 6 contains Azure-to-AWS mappings. Explain missing service or route information. Discovery uses no invented repository commit or code-inspection claim.
+For a full saved report, follow [shared-report.md](shared-report.md): generate assessment.html by default with the same nine sections as code assessment, save report-contract.json, and render/check the four linked tables. Section 8 is the central gap/blocker register; section 5 contains orchestration designs and section 6 contains Azure-to-AWS mappings. Explain missing service or route information. Discovery uses no invented repository commit or code-inspection claim.
 
 Within that structure, a migration-path report includes:
 
@@ -45,3 +45,5 @@ For a saved report, store requirements JSON and route evaluation JSON alongside 
 For a US-resident workload requiring caching, determine whether multiple US Regions are permitted and whether caching means prompt reuse or whole-answer reuse. Compare exact routes against required features. Current models differ: GPT-6.1 Sol documents Chat/Invoke caching and Guardrails, while older cards have narrower API support. Inspect the current registry and evidence rather than copying an example result.
 
 If requirements later change to one Region, an explicit cache mode, streaming schemas, or ZDR, reevaluate the same ledger. Present rejected routes, conditional routes, and required application changes. Record account and runtime verification as separate work.
+
+Classify source inference, Agents/sessions, Decisions, Live/voice, image/media and retrieval contracts separately. Confirm desired prefix reuse duration and background completion windows rather than relying on broad cache/background flags. Ask about effective retention and any PSP enrollment/storage requirement; retain unknown settings. For managed-agent workloads read managed-agents.md and compare BMA with application orchestration. A documented inference model is not a verified managed-session target.

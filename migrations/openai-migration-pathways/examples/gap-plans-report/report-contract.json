@@ -1,0 +1,456 @@
+{
+  "contract": "migration-report-v1",
+  "report_revision": 2,
+  "mode": "discovery",
+  "source_commit": null,
+  "scope": "Fictional embedding and batch migration requirements only",
+  "limitations": "Description-based example. No repository, account, provider documentation, implementation, acceptance or runtime verification. All AWS options are candidates requiring qualification.",
+  "evidence": [
+    {
+      "id": "requirements",
+      "kind": "user_description",
+      "description": "Fictional supplied requirements; no provider availability claim",
+      "path": "requirements.txt"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "req-embeddings",
+      "description": "Migrate the embedding pipeline while preserving document access and retrieval quality",
+      "status": "confirmed",
+      "basis": "user_requirement",
+      "route_ids": [
+        "embeddings"
+      ],
+      "service_mapping_ids": [
+        "embeddings-service"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "req-batch",
+      "description": "Migrate the nightly enrichment job with complete per-item result reconciliation",
+      "status": "confirmed",
+      "basis": "user_requirement",
+      "route_ids": [
+        "batch"
+      ],
+      "service_mapping_ids": [
+        "batch-service"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "req-retention",
+      "description": "Confirm retention and deletion obligations for batch inputs and results",
+      "status": "unresolved",
+      "basis": "user_requirement",
+      "route_ids": [
+        "batch"
+      ],
+      "service_mapping_ids": [
+        "batch-service"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "workloads": [
+    {
+      "id": "documents",
+      "name": "Document processing",
+      "scope_status": "confirmed",
+      "description": "Embedding/index migration and nightly batch enrichment",
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "embeddings",
+      "workload_id": "documents",
+      "ai": true,
+      "source_interface": "Existing embedding API and vector index",
+      "purpose": "Migrate the embedding pipeline while preserving document access and retrieval quality",
+      "rationale": "Requirement is stated; exact source and AWS API qualification remain unresolved.",
+      "evidence": [
+        "requirements"
+      ],
+      "evaluation": null,
+      "not_run_reason": "Embedding and bulk job APIs need separate exact-contract evaluation; the generation inference registry does not establish support."
+    },
+    {
+      "id": "batch",
+      "workload_id": "documents",
+      "ai": true,
+      "source_interface": "Existing batch inference interface",
+      "purpose": "Migrate the nightly enrichment job with complete per-item result reconciliation",
+      "rationale": "Requirement is stated; exact source and AWS API qualification remain unresolved.",
+      "evidence": [
+        "requirements"
+      ],
+      "evaluation": null,
+      "not_run_reason": "Embedding and bulk job APIs need separate exact-contract evaluation; the generation inference registry does not establish support."
+    }
+  ],
+  "blockers": [
+    {
+      "id": "embedding-migration",
+      "kind": "implementation",
+      "finding": "Embedding and index migration approach is not yet qualified",
+      "impact": "The relevant workload cannot be considered migration-ready until this gap is addressed.",
+      "owner": "Application and data owners",
+      "resolution": "Qualify, accept and implement the linked AWS plan; no completion is claimed.",
+      "priority": "high",
+      "status": "open",
+      "route_ids": [
+        "embeddings"
+      ],
+      "service_mapping_ids": [
+        "embeddings-service"
+      ],
+      "blocks": [
+        "implementation",
+        "validation",
+        "cutover"
+      ],
+      "required_tests": [
+        "Verify reuse or rebuild decision from model/preprocessing/vector-space compatibility evidence",
+        "Meet agreed retrieval-quality and citation criteria on representative queries",
+        "Reject cross-tenant access and remove deleted/revoked documents",
+        "Reconcile backfill and changes; demonstrate resume and rollback"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "requirement_ids": [
+        "req-embeddings"
+      ],
+      "aws_plan": {
+        "kind": "implementation",
+        "implementation_status": "design_only",
+        "depends_on": [],
+        "orchestration_ids": [
+          "embedding-rebuild"
+        ],
+        "selected_option_id": null,
+        "selection_reason": "Choose only after source-vector compatibility, permissions, ingestion behavior and required retrieval quality are established.",
+        "options": [
+          {
+            "id": "managed-ingestion",
+            "aws_services": [
+              "Amazon Bedrock Knowledge Bases",
+              "Amazon S3"
+            ],
+            "service_mapping_ids": [
+              "embeddings-service"
+            ],
+            "approach": "Assess managed ingestion with a supported embedding model and compatible vector store.",
+            "tradeoffs": "Less custom ingestion code; model choices, parsing, chunking, ACL filtering, update/deletion behavior and vector-store support must fit the workload.",
+            "verification": "unverified",
+            "verification_notes": "Illustrative candidate only. Confirm current official documentation, exact model/API/Region, quotas and account access before acceptance.",
+            "evidence": [
+              "requirements"
+            ]
+          },
+          {
+            "id": "application-pipeline",
+            "aws_services": [
+              "AWS Step Functions",
+              "AWS Batch or Amazon ECS workers",
+              "Amazon S3",
+              "Amazon OpenSearch Service or Aurora PostgreSQL with pgvector"
+            ],
+            "service_mapping_ids": [
+              "embeddings-service"
+            ],
+            "approach": "Assess an application-managed extraction, embedding and index-loading pipeline using a separately qualified embedding API.",
+            "tradeoffs": "More control over chunking, replay and incremental updates; the application owns scaling, idempotency, indexing and retrieval quality.",
+            "verification": "unverified",
+            "verification_notes": "Illustrative candidate only. Confirm current official documentation, exact model/API/Region, quotas and account access before acceptance.",
+            "evidence": [
+              "requirements"
+            ]
+          }
+        ],
+        "steps": [
+          "Inspect the original embedding model/version, preprocessing, dimensions, normalization, similarity metric, chunking, metadata and access rules. Verify export access to vectors and original documents.",
+          "Decide reuse versus rebuild. Matching dimensions alone does not establish a compatible vector space. If compatibility is proven, document reuse; otherwise generate document and query vectors with the same compatible target configuration.",
+          "Qualify the AWS embedding model/API/Region and store. Review provider batch support separately; AWS Batch worker scheduling does not imply an embedding API supports native batch inference.",
+          "Pilot extraction and chunking on representative documents. Preserve document/chunk IDs, source versions, ACLs and deletion markers; store a versioned manifest.",
+          "Backfill into a new index using resumable jobs, bounded concurrency and per-item checkpoints. Reconcile counts, failures and permissions before publishing results.",
+          "Apply incremental changes and deletions, run retrieval and isolation tests, then switch the reader after acceptance. Keep the previous index through the agreed rollback window."
+        ],
+        "application_changes": "Update ingestion and query embedding adapters together; add versioned index selection, tenant filters and citation resolution.",
+        "infrastructure_changes": "Provision only the selected pipeline, storage and index option after service qualification. Configure job tracking, encryption, networking and scoped runtime roles.",
+        "data_changes": "Rebuild only if required by compatibility findings. Preserve source documents, IDs, metadata and ACLs; reconcile backfill plus subsequent changes and deletions.",
+        "permissions": "Separate source-read, temporary-storage, model-invocation and target-index permissions. Enforce tenant/document authorization on retrieval.",
+        "operations": "Track processed, failed and pending documents, source/version checkpoints, throughput, costs and deletion lag; alert on stalled jobs and mismatched counts.",
+        "failure_handling": "Retry transient failures with limits; quarantine permanent failures with record IDs. Resume without duplicate publication. Do not mark the index ready while required documents or ACLs are missing.",
+        "cost_and_effort": "Estimate after measuring corpus size, token counts, pilot throughput, retries and dual-index storage. No price or completion-time estimate is established here.",
+        "cutover": "Require accepted retrieval-quality and access-control results plus a reconciled index and catch-up checkpoint; switch through a versioned configuration.",
+        "rollback": "Restore the prior query/index pair, retain manifests and reconcile changes during the rollback window. If old assets are unavailable, record that rollback is blocked."
+      }
+    },
+    {
+      "id": "batch-migration",
+      "kind": "implementation",
+      "finding": "Source batch contract lacks a qualified AWS implementation",
+      "impact": "The relevant workload cannot be considered migration-ready until this gap is addressed.",
+      "owner": "Application and data owners",
+      "resolution": "Qualify, accept and implement the linked AWS plan; no completion is claimed.",
+      "priority": "high",
+      "status": "open",
+      "route_ids": [
+        "batch"
+      ],
+      "service_mapping_ids": [
+        "batch-service"
+      ],
+      "blocks": [
+        "implementation",
+        "validation",
+        "cutover"
+      ],
+      "required_tests": [
+        "Reconcile every input to one published output or explicit terminal error",
+        "Demonstrate bounded retries, partial-failure recovery, cancellation and deduplication",
+        "Meet the agreed schema, quality, deadline, budget and retention criteria"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "requirement_ids": [
+        "req-batch"
+      ],
+      "aws_plan": {
+        "kind": "implementation",
+        "implementation_status": "design_only",
+        "depends_on": [
+          "retention-decision"
+        ],
+        "orchestration_ids": [
+          "batch-processing"
+        ],
+        "selected_option_id": null,
+        "selection_reason": "Select the API or worker approach only after qualifying the exact model, job deadline, input/output schema, quota, price and retention contract.",
+        "options": [
+          {
+            "id": "native-batch",
+            "aws_services": [
+              "Amazon Bedrock batch inference",
+              "Amazon S3"
+            ],
+            "service_mapping_ids": [
+              "batch-service"
+            ],
+            "approach": "Evaluate the native batch contract for the exact required model, API and Region.",
+            "tradeoffs": "Potentially less job-management code; model support, accepted input schema, completion window, quotas and partial-result behavior require verification.",
+            "verification": "unverified",
+            "verification_notes": "Illustrative candidate only. Confirm current official documentation, exact model/API/Region, quotas and account access before acceptance.",
+            "evidence": [
+              "requirements"
+            ]
+          },
+          {
+            "id": "managed-workers",
+            "aws_services": [
+              "AWS Step Functions",
+              "AWS Batch or Amazon ECS workers",
+              "Amazon S3"
+            ],
+            "service_mapping_ids": [
+              "batch-service"
+            ],
+            "approach": "Orchestrate resumable workers that call a qualified inference API and publish reconciled output manifests.",
+            "tradeoffs": "Allows application-specific scheduling and retries; it retains API rate limits and does not automatically inherit native batch discounts or service-level guarantees.",
+            "verification": "unverified",
+            "verification_notes": "Illustrative candidate only. Confirm current official documentation, exact model/API/Region, quotas and account access before acceptance.",
+            "evidence": [
+              "requirements"
+            ]
+          }
+        ],
+        "steps": [
+          "Record the source job schema, status transitions, cancellation semantics, item IDs, output ordering, deadline and failure/retry behavior.",
+          "Verify each candidate against the exact model/API/Region, data boundaries, file formats, quotas, prices and completion expectations; resolve the retention blocker before accepting the design.",
+          "Create versioned input manifests with stable item IDs and a job ledger. Submit the qualified native job or start bounded workers.",
+          "Collect each successful output and terminal error. Check schema, reconcile every input ID, deduplicate published results and retry only eligible failures.",
+          "Run representative workload and recovery tests, compare results with the source job, then transfer scheduling with an explicit rollback switch."
+        ],
+        "application_changes": "Implement a job adapter for submit/status/cancel/results and stable item IDs. Translate response and error formats explicitly.",
+        "infrastructure_changes": "Provision only the selected job scheduler/worker or native batch integration, storage, job ledger, alarms and scoped roles.",
+        "data_changes": "Use immutable input/output manifests and checksums. Apply confirmed lifecycle/deletion policies; do not invent a retention duration.",
+        "permissions": "Scope source-read, destination-write and invocation access to the job. Separate operators from worker roles and protect outputs containing customer data.",
+        "operations": "Monitor queue age, job duration, missing/failed items, retries, API throttling and measured spend against the accepted deadline and budget.",
+        "failure_handling": "Record terminal errors per item, bound retries and prevent duplicate publication. Define cancellation, restart and partially completed job behavior.",
+        "cost_and_effort": "Benchmark a representative batch and include inference, worker time, storage, orchestration and retries. No assumed discount or completion SLA.",
+        "cutover": "Reconcile every input to a validated result or explicit error; meet the agreed deadline and stop duplicate source scheduling before enabling the AWS schedule.",
+        "rollback": "Disable new AWS submissions, retain job manifests and checkpoints, and resume the source scheduler without rerunning already published items."
+      }
+    },
+    {
+      "id": "retention-decision",
+      "kind": "missing_information",
+      "finding": "Bulk input and output retention requirements are unanswered",
+      "impact": "The relevant workload cannot be considered migration-ready until this gap is addressed.",
+      "owner": "Application and data owners",
+      "resolution": "Obtain the retention decision and service evidence; do not prescribe storage lifetimes before it is known.",
+      "priority": "high",
+      "status": "open",
+      "route_ids": [
+        "batch"
+      ],
+      "service_mapping_ids": [
+        "batch-service"
+      ],
+      "blocks": [
+        "implementation",
+        "validation",
+        "cutover"
+      ],
+      "required_tests": [
+        "Confirm the requirement with the data owner and evaluate selected service behavior"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "requirement_ids": [
+        "req-retention"
+      ],
+      "aws_plan": {
+        "kind": "investigation",
+        "implementation_status": "blocked",
+        "depends_on": [],
+        "orchestration_ids": [],
+        "steps": [
+          "Ask the data owner for required retention/deletion periods, processing locations and backup obligations.",
+          "Save the decision and verify candidate service behavior against it before accepting the batch plan."
+        ],
+        "evidence_needed": [
+          "Recorded data-owner retention and deletion requirements",
+          "Current exact-service evidence and permitted account configuration checks"
+        ]
+      }
+    }
+  ],
+  "orchestrations": [
+    {
+      "id": "embedding-rebuild",
+      "name": "Embedding rebuild",
+      "origin": "proposed",
+      "acceptance": "proposed",
+      "implementation_status": "design_only",
+      "route_ids": [
+        "embeddings"
+      ],
+      "service_mapping_ids": [
+        "embeddings-service"
+      ],
+      "blocker_ids": [
+        "embedding-migration"
+      ],
+      "control_flow": [
+        "Read a versioned source manifest and enforce access scope",
+        "Extract and chunk; generate compatible embeddings only if rebuild is required",
+        "Checkpoint and load a new index; reconcile updates/deletions",
+        "Validate retrieval and permissions before switching the index"
+      ],
+      "state": "Document/chunk IDs, source versions, ACL metadata, job checkpoints and index versions",
+      "permissions": "Use scoped job roles and preserve data access rules.",
+      "failure_handling": "Bound retries, record terminal failures and prevent duplicate publication.",
+      "behavior_difference": "Exact source parity and target service behavior remain unverified.",
+      "required_tests": [
+        "Reconcile partial failures and confirm access controls"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "batch-processing",
+      "name": "Batch processing",
+      "origin": "proposed",
+      "acceptance": "proposed",
+      "implementation_status": "design_only",
+      "route_ids": [
+        "batch"
+      ],
+      "service_mapping_ids": [
+        "batch-service"
+      ],
+      "blocker_ids": [
+        "batch-migration"
+      ],
+      "control_flow": [
+        "Validate input manifest and allocate stable item IDs",
+        "Submit the qualified batch job or bounded worker tasks",
+        "Collect results/errors, retry eligible failures and reconcile IDs",
+        "Publish the completed manifest only after validation"
+      ],
+      "state": "Job ledger, item IDs, checkpoints and immutable result manifests",
+      "permissions": "Use scoped job roles and preserve data access rules.",
+      "failure_handling": "Bound retries, record terminal failures and prevent duplicate publication.",
+      "behavior_difference": "Exact source parity and target service behavior remain unverified.",
+      "required_tests": [
+        "Reconcile partial failures and confirm access controls"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "service_mappings": [
+    {
+      "id": "embeddings-service",
+      "workload_ids": [
+        "documents"
+      ],
+      "route_ids": [
+        "embeddings"
+      ],
+      "source_service": "Existing embedding API and vector index",
+      "target_service": "AWS embedding pipeline and vector store; exact model and services unresolved",
+      "source_evidence_state": "reported",
+      "pattern": "refactor",
+      "decision": "conditional",
+      "rationale": "Candidate architecture only; verify exact service, model, API and Region before accepting.",
+      "required_changes": [
+        "Inventory the source contract and qualify the AWS options in the linked gap plan"
+      ],
+      "dependencies": [],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "batch-service",
+      "workload_ids": [
+        "documents"
+      ],
+      "route_ids": [
+        "batch"
+      ],
+      "source_service": "Existing batch inference interface",
+      "target_service": "AWS batch API or managed worker workflow; exact route unresolved",
+      "source_evidence_state": "reported",
+      "pattern": "refactor",
+      "decision": "conditional",
+      "rationale": "Candidate architecture only; verify exact service, model, API and Region before accepting.",
+      "required_changes": [
+        "Inventory the source contract and qualify the AWS options in the linked gap plan"
+      ],
+      "dependencies": [],
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "empty_reasons": {}
+}

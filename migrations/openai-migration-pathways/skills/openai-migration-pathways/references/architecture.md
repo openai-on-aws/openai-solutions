@@ -8,6 +8,26 @@ Deliver exactly one unified architecture as these three synchronized files:
 
 Use the contract identifier `unified-cross-cloud-deployment-v1`. Do not claim compatibility with the experimental runtime's receipt or `AssessmentResultV3` contracts. This plugin has no custom runtime.
 
+For new code assessments using shared report revision 2, these files are required
+even without a deployment package. Show the source and proposed AWS target in one
+unified diagram. Source services can be Azure or external/direct OpenAI; do not
+invent Azure resources for a non-Azure source. Put the following inside section 7
+of `assessment.html`, with substantive findings about the flows and boundaries:
+
+```html
+<figure>
+  <img src="architecture/migration-deployment-architecture.svg"
+       alt="Source architecture and proposed AWS target">
+  <figcaption>Describe evidence boundaries and unresolved deployment details here.</figcaption>
+</figure>
+<p><a href="architecture/migration-deployment-architecture.drawio">Edit the architecture in Draw.io</a></p>
+```
+
+Keep image and link paths as shown. The validator checks source/target presence,
+source-commit binding and SVG/Draw.io parity with the graph. Discovery without
+code can use supplied diagrams or a clearly described conceptual flow; it does
+not require fabricated repository or cloud evidence.
+
 ## Semantic source
 
 Keep stable IDs based on resource identity or planned component identity, not labels or incidental ordering. In JSON record:

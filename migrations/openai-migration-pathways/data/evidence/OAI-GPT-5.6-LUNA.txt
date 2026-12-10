@@ -6,6 +6,11 @@
 
 Model ID: `gpt-5.6-luna`
 
+A rate-limit entry for your usage tier does not confirm model access. If
+GPT-5.6 Luna is missing from Playground or the API model list,
+[check model availability](/api/docs/guides/rate-limits#model-availability).
+
+
 GPT-5.6 Luna is designed for cost-sensitive, high-volume workloads. It
 roughly corresponds to the nano model tier used in earlier GPT-5 families.
 Reasoning.effort supports: none, low, medium (default), high, xhigh, and max.
@@ -97,6 +102,14 @@ Tools supported by this model when using the Responses API.
 Snapshots let you lock in a specific version of the model so that performance and behavior remain consistent. Below is a list of all available snapshots and aliases for GPT-5.6 Luna.
 
 - `gpt-5.6-luna`
+
+## Cloud providers
+
+Model IDs across cloud providers.
+
+| Provider | Model ID |
+| --- | --- |
+| [Amazon Bedrock](/api/docs/guides/amazon-bedrock) | `openai.gpt-5.6-luna` |
 
 ## Rate limits
 

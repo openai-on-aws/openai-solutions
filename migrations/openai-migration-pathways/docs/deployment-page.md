@@ -42,7 +42,7 @@ Generate a portable report with a final button and an offline preparation page:
 python3 -B scripts/deployment_portal.py /absolute/path/package --export /absolute/path/new-report-directory
 ```
 
-The exported `report.html` links to `deployment.html`. It displays the sealed assessment and missing inputs without credentials or a server. Execution controls explain how to start the customer runner; the live session provides checks, planning and approval. Static HTML cannot itself run Terraform.
+The exported `report.html` preserves the native `assessment.html` content and links to `deployment.html`. HTML is the default report format; historical or explicitly requested Markdown remains supported. The live viewer displays HTML in a sandboxed frame. It displays the sealed assessment and missing inputs without credentials or a server. Execution controls explain how to start the customer runner; the live session provides checks, planning and approval. Static HTML cannot itself run Terraform.
 
 Add a final **Prepare AWS deployment** link to the generated HTML report. Once a runner session is started, point it to the printed session URL; this capability URL must stay with its customer/operator. A static shared report should link to the deployment instructions, not an expiring session or the publisher's machine. Use **Deploy to AWS** only when package build readiness and blockers permit it; the page still requires preflight and plan approval.
 

@@ -12,8 +12,8 @@ See [GPT-6.1 Sol](/api/docs/models/gpt-6.1-sol) for the newer Sol model.
 `reasoning.effort` supports `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`.
 Use the Responses API for built-in tools and function calling. Chat Completions supports function calling only with `reasoning_effort` set to `none`.
 
-EU data residency is available with Standard, Fast, Flex, and Batch processing.
-See [data residency eligibility](/api/docs/guides/your-data#which-models-and-features-are-eligible-for-data-residency).
+EU data residency is available with Standard, Flex, and Batch processing. EU data residency is not available with Fast processing.
+See [data residency eligibility](/api/docs/guides/data-residency#which-models-and-features-are-eligible-for-data-residency).
 
 ## Model details
 
@@ -42,7 +42,7 @@ Pricing is based on the number of tokens used, or other metrics based on the mod
 - Cached input tokens are priced at 10% of the uncached input token rate.
 - Cache writes are billed at 1.25x the uncached input token rate.
 - Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request.
-- Regional processing adds a 10% premium where available. EU data residency is available with Standard, Fast, Flex, and Batch processing.
+- Regional processing adds a 10% premium where available.
 - Batch and Flex are priced at 50% of Standard rates. Fast mode is priced at 2x the applicable rates.
 
 ## Endpoints
@@ -95,9 +95,17 @@ Tools supported by this model when using the Responses API.
 
 ## Snapshots
 
-Use `gpt-6-sol` in your API requests.
+Snapshots let you lock in a specific version of the model so that performance and behavior remain consistent. Below is a list of all available snapshots and aliases for GPT-6 Sol.
 
 - `gpt-6-sol`
+
+## Cloud providers
+
+Model IDs across cloud providers.
+
+| Provider | Model ID |
+| --- | --- |
+| [Amazon Bedrock](/api/docs/guides/amazon-bedrock) | `openai.gpt-6-sol` |
 
 ## Rate limits
 

@@ -1,0 +1,19 @@
+{
+  "models": [
+    "GPT-6.2 Sol"
+  ],
+  "entry_regions": [
+    "us-east-1"
+  ],
+  "geography": "US",
+  "endpoints": [
+    "bedrock-runtime"
+  ],
+  "apis": [
+    "responses"
+  ],
+  "required_features": [
+    "web_search"
+  ],
+  "external_web_access": false
+}

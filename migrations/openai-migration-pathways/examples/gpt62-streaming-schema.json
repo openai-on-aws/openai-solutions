@@ -1,0 +1,17 @@
+{
+  "models": [
+    "GPT-6.2 Sol",
+    "GPT-6.2 Astra"
+  ],
+  "entry_regions": [
+    "us-east-1"
+  ],
+  "geography": "US",
+  "apis": [
+    "responses"
+  ],
+  "required_features": [
+    "structured_outputs",
+    "streaming"
+  ]
+}

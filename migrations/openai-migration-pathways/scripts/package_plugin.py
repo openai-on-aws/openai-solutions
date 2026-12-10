@@ -91,7 +91,7 @@ def package(source, destination, marketplace_name=None):
         "This folder is a local plugin marketplace. Keep its hidden `.agents` directory.\n\n"
         "Follow [installation instructions](plugins/" + name + "/INSTALL.md), "
         "read the [plugin overview](plugins/" + name + "/README.md), or inspect the "
-        "[sample report](plugins/" + name + "/examples/discovery-report/assessment.md).\n\n"
+        "[sample report](plugins/" + name + "/examples/gap-plans-report/assessment.html).\n\n"
         "Register this extracted folder with `codex plugin marketplace add /absolute/path/to/this-folder`, "
         "then install `" + name + "@" + marketplace_name + "` from the app or CLI. Start a new chat after installation.\n\n"
         "CHECKSUMS.sha256 covers every packaged file except itself. The ZIP contains the same folder. "

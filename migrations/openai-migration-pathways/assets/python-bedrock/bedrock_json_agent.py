@@ -59,7 +59,7 @@ class BedrockAgentConfig(BaseModel):
     policy: str
     region: str
     endpoint: Literal["bedrock-runtime", "bedrock-mantle"]
-    inference_scope: Literal["in-region", "us", "in", "global"]
+    inference_scope: Literal["in-region", "us", "us-gov", "in", "global"]
     instructions: str = Field(min_length=1)
     max_output_tokens: int = Field(default=8192, ge=1, le=32768)
     max_history_bytes: int = Field(default=1_048_576, ge=1024, le=16_777_216)

@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import report_format
 import evaluate_routes
 
 HEADINGS = (
@@ -99,6 +100,12 @@ def evaluate(root, entry, historical):
 def validate(root, data, assessment=None, package=False, historical=False):
     root = Path(root)
     require(data.get("contract") == "migration-report-v1", "Unsupported shared report contract")
+    revision = data.get("report_revision", 1)
+    require(type(revision) is int and revision in {1, 2}, "Unsupported report revision")
+    if revision == 1:
+        require("requirements" not in data and not any(
+            "aws_plan" in b or "requirement_ids" in b for b in data.get("blockers", []) if isinstance(b, dict)),
+            "Requirement-linked gap plans require report_revision 2")
     mode = data.get("mode")
     require(mode in {"discovery", "code_assessment"}, "Invalid report mode")
     fields(data, ("scope", "limitations"), "report")
@@ -215,6 +222,8 @@ def validate(root, data, assessment=None, package=False, historical=False):
             require(any(ident in o["route_ids"] and o["acceptance"] == "accepted"
                         and o["implementation_status"] != "blocked" for o in orchestrations.values()),
                     ident + ": ORCHESTRATED evaluation needs an accepted orchestration design")
+    if revision == 2:
+        validate_gap_plans(root, data, collections)
     for item in index(data.get("source_artifacts", []), "source_artifacts").values():
         fields(item, ("origin", "revision", "inspected_scope", "omissions"), item["id"])
         refs(item)
@@ -226,6 +235,7 @@ def validate(root, data, assessment=None, package=False, historical=False):
         compatibility = load(local(root, "compatibility/index.json")) if any(r["ai"] for r in routes.values()) else []
         entries = {x["ai_role_id"]: x for x in compatibility}
         gap_refs = set()
+        code_gaps = {}
         orchestration_refs = set()
         for ident, route in code_routes.items():
             require(routes[ident]["ai"] == (route["kind"] == "ai_call"), "Shared AI classification differs")
@@ -245,6 +255,7 @@ def validate(root, data, assessment=None, package=False, historical=False):
             for gap in route["gaps"]:
                 ref = ident + ":" + gap["id"]
                 gap_refs.add(ref)
+                code_gaps[ref] = gap
                 if gap["kind"] == "orchestration":
                     orchestration_refs.add(ref)
         for collection, expected in [(blockers, gap_refs), (orchestrations, orchestration_refs)]:
@@ -254,6 +265,15 @@ def validate(root, data, assessment=None, package=False, historical=False):
                 require(strings(links) and set(links) <= gap_refs, "Unknown code gap reference")
                 actual.update(links)
             require(expected <= actual, "Code gaps missing from shared gap/orchestration register")
+        if revision == 2:
+            for gap in blockers.values():
+                plan = gap["aws_plan"]
+                if plan["implementation_status"] in {"implemented", "verified"}:
+                    allowed = ({"verified"} if plan["implementation_status"] == "verified"
+                               else {"implemented", "verified"})
+                    require(all(code_gaps[ref]["implementation_status"] in allowed
+                                for ref in gap.get("assessment_gap_refs", [])),
+                            gap["id"] + ": plan cannot outrun its code-gap implementation")
         if package:
             canonical = {m["id"]: m for m in load(local(root, "service-mapping.json"))["entries"]}
             require(set(canonical) == set(mappings), "Shared/deployment service mapping IDs differ")
@@ -262,6 +282,133 @@ def validate(root, data, assessment=None, package=False, historical=False):
                             ("source_service", "target_service", "pattern", "decision", "rationale", "required_changes")),
                         "Shared/deployment service mappings differ")
     return outcomes
+
+
+def validate_gap_plans(root, data, collections):
+    """Validate declared applicability, not the truth or completeness of source discovery."""
+    requirements = index(data.get("requirements"), "requirements")
+    evidence, routes, mappings, blockers, orchestrations = (
+        collections[k] for k in ("evidence", "routes", "service_mappings", "blockers", "orchestrations"))
+    if not requirements:
+        require(text(data.get("empty_reasons", {}).get("requirements")),
+                "Explain the empty requirements collection")
+    for ident, req in requirements.items():
+        fields(req, ("description",), ident)
+        require(req.get("status") in {"confirmed", "unresolved", "excluded"}, ident + ": invalid requirement status")
+        require(req.get("basis") in {"user_requirement", "source_behavior", "assumption"},
+                ident + ": invalid requirement basis")
+        references(req, "route_ids", routes, ident)
+        references(req, "service_mapping_ids", mappings, ident)
+        require(req["route_ids"] or req["service_mapping_ids"], ident + ": requirement needs an affected route or service")
+        refs = references(req, "evidence", evidence, ident, True)
+        if req["status"] == "confirmed":
+            expected = {"user_requirement": "user_description", "source_behavior": "repository"}.get(req["basis"])
+            require(expected and any(evidence[e]["kind"] == expected for e in refs),
+                    ident + ": confirmed requirement needs user or inspected-code evidence")
+    for ident, gap in blockers.items():
+        refs = references(gap, "requirement_ids", requirements, ident, True)
+        require(all(requirements[r]["status"] != "excluded" for r in refs),
+                ident + ": excluded requirement cannot justify a gap")
+        required_routes = set().union(*(set(requirements[r]["route_ids"]) for r in refs))
+        required_services = set().union(*(set(requirements[r]["service_mapping_ids"]) for r in refs))
+        require(set(gap["route_ids"]) <= required_routes and set(gap["service_mapping_ids"]) <= required_services,
+                ident + ": gap scope is not covered by its requirements")
+        plan = gap.get("aws_plan")
+        require(isinstance(plan, dict), ident + ": missing AWS implementation or investigation plan")
+        kind = plan.get("kind")
+        require(kind in {"implementation", "investigation"}, ident + ": invalid gap plan kind")
+        require(strings(plan.get("steps")) and plan["steps"], ident + ": plan needs ordered steps")
+        dependencies = references(plan, "depends_on", blockers, ident)
+        require(ident not in dependencies, ident + ": gap cannot depend on itself")
+        linked = references(plan, "orchestration_ids", orchestrations, ident)
+        require(all(ident in orchestrations[o]["blocker_ids"] for o in linked),
+                ident + ": orchestration must link back to this gap")
+        status = plan.get("implementation_status")
+        require(status in {"design_only", "implemented", "verified", "blocked"}, ident + ": invalid plan status")
+        if kind == "investigation":
+            require(status in {"design_only", "blocked"}, ident + ": investigation cannot claim implementation")
+            require(strings(plan.get("evidence_needed")) and plan["evidence_needed"],
+                    ident + ": investigation needs evidence to collect")
+            require(not plan.get("options") and plan.get("selected_option_id") is None,
+                    ident + ": investigation must not prescribe an AWS implementation")
+            require(not any(k in plan for k in (
+                "application_changes", "infrastructure_changes", "data_changes", "permissions",
+                "operations", "failure_handling", "cutover", "rollback", "cost_and_effort",
+                "implementation_paths", "validation_evidence")),
+                ident + ": investigation must not contain assumed implementation details")
+            continue
+        require(all(requirements[r]["status"] == "confirmed" for r in refs)
+                and gap["kind"] != "missing_information",
+                ident + ": unresolved requirements need investigation, not implementation")
+        fields(plan, ("selection_reason", "application_changes", "infrastructure_changes", "data_changes",
+                      "permissions", "operations", "failure_handling", "cutover", "rollback", "cost_and_effort"), ident)
+        options = index(plan.get("options"), ident + " AWS options")
+        require(options, ident + ": implementation plan needs applicable AWS options")
+        for option_id, option in options.items():
+            fields(option, ("approach", "tradeoffs", "verification_notes"), option_id)
+            require(strings(option.get("aws_services")) and option["aws_services"],
+                    option_id + ": specify candidate AWS services")
+            mapped = references(option, "service_mapping_ids", mappings, option_id, True)
+            require(set(mapped) <= set(gap["service_mapping_ids"]), option_id + ": option maps outside the gap")
+            source_refs = references(option, "evidence", evidence, option_id, True)
+            require(option.get("verification") in {"documented", "unverified"}, option_id + ": invalid verification")
+            if option["verification"] == "documented":
+                require(any(evidence[e]["kind"] == "official_documentation" for e in source_refs),
+                        option_id + ": documented option needs official evidence")
+        selected = plan.get("selected_option_id")
+        require(selected is None or selected in options, ident + ": unknown selected AWS option")
+        if status in {"implemented", "verified"}:
+            require(selected is not None, ident + ": implemented plan needs a selected option")
+            references(plan, "acceptance_evidence", evidence, ident, True)
+            require(strings(plan.get("implementation_paths")) and plan["implementation_paths"],
+                    ident + ": implemented plan needs implementation paths")
+            for name in plan["implementation_paths"]:
+                local(root, name)
+            require(all(orchestrations[o]["implementation_status"] in {"implemented", "verified"} for o in linked),
+                    ident + ": plan cannot outrun its orchestration implementation")
+        if status == "verified":
+            require(options[selected]["verification"] == "documented", ident + ": verified plan needs documented option")
+            refs = references(plan, "validation_evidence", evidence, ident, True)
+            require(any(evidence[e]["kind"] == "validation" for e in refs),
+                    ident + ": verified plan needs validation evidence")
+            require(all(orchestrations[o]["implementation_status"] == "verified" for o in linked),
+                    ident + ": plan cannot outrun its orchestration validation")
+    for ident, orchestration in orchestrations.items():
+        if orchestration["origin"] == "proposed":
+            require(orchestration["blocker_ids"] and all(
+                blockers[b]["aws_plan"]["kind"] == "implementation"
+                and ident in blockers[b]["aws_plan"]["orchestration_ids"]
+                for b in orchestration["blocker_ids"]),
+                ident + ": proposed orchestration needs a requirement-linked implementation gap")
+    visiting, visited = set(), set()
+    def visit(ident):
+        require(ident not in visiting, "Cyclic gap plan dependencies")
+        if ident in visited:
+            return
+        visiting.add(ident)
+        for parent in blockers[ident]["aws_plan"]["depends_on"]:
+            visit(parent)
+        visiting.remove(ident)
+        visited.add(ident)
+    for ident in blockers:
+        visit(ident)
+    if data["mode"] == "code_assessment":
+        validate_architecture(root, data["source_commit"])
+
+
+def validate_architecture(root, commit):
+    import render_architecture
+    graph = load(local(root, "architecture/architecture.json"))
+    require(graph.get("source_commit") == commit, "Architecture/source commit mismatch")
+    visible = [n for n in graph.get("nodes", []) if n.get("visible", True) and n.get("kind") == "service"]
+    require(any(n.get("cloud") in {"azure", "external"} for n in visible)
+            and any(n.get("cloud") == "aws" for n in visible),
+            "Code report architecture must show source and target services")
+    svg, drawio = render_architecture.render(graph)
+    for name, expected in [("migration-deployment-architecture.svg", svg),
+                           ("migration-deployment-architecture.drawio", drawio)]:
+        require(local(root, "architecture/" + name).read_bytes() == expected,
+                "Architecture rendering differs from its graph: " + name)
 
 
 def cell(value):
@@ -286,6 +433,12 @@ def blocks(data, outcomes):
         scope += "\n\n" + table(("Source artifact", "Origin / revision", "Hash", "Inspected scope / omissions"),
                                [(a["id"], a["origin"] + " / " + a["revision"], a.get("sha256") or "Not established",
                                  a["inspected_scope"] + " / " + a["omissions"]) for a in data["source_artifacts"]])
+    if data.get("report_revision", 1) >= 2:
+        scope += "\n\n### Requirement applicability\n\n"
+        scope += table(("Requirement", "Status / basis", "Affected routes / services", "Evidence"),
+                       [(r["id"] + " / " + r["description"], r["status"] + " / " + r["basis"],
+                         r["route_ids"] + r["service_mapping_ids"], r["evidence"]) for r in data["requirements"]]
+                       ) if data["requirements"] else cell(data["empty_reasons"]["requirements"])
     route_rows = []
     for r in data["routes"]:
         outcome = outcomes[r["id"]]
@@ -320,46 +473,91 @@ def blocks(data, outcomes):
     for name in ("routes", "blockers", "orchestrations", "service_mappings"):
         if not data[name]:
             bodies[name] = "No entries: " + cell(reasons[name])
+    if data.get("report_revision", 1) >= 2:
+        for gap in data["blockers"]:
+            bodies["blockers"] += "\n\n" + gap_plan_block(gap)
     return bodies
 
 
+def gap_plan_block(gap):
+    plan = gap["aws_plan"]
+    heading = "AWS implementation plan" if plan["kind"] == "implementation" else "Clarification or investigation"
+    body = "### " + heading + ": " + cell(gap["id"]) + "\n\n"
+    rows = [("Gap / impact", gap["finding"] + " / " + gap["impact"]),
+            ("Requirement / evidence", gap["requirement_ids"] + gap["evidence"]),
+            ("Owner / status", gap["owner"] + " / " + plan["implementation_status"]),
+            ("Resolution", gap["resolution"]),
+            ("Depends on gaps", plan["depends_on"] or "None recorded"),
+            ("Orchestration IDs (section 5)", plan["orchestration_ids"] or "No orchestration required")]
+    if gap.get("assessment_gap_refs"):
+        rows.append(("Code gap references", gap["assessment_gap_refs"]))
+    if plan["kind"] == "implementation":
+        rows += [("Recommended option", plan.get("selected_option_id") or "Unresolved"),
+                 ("Selection rationale", plan["selection_reason"])]
+    else:
+        rows.append(("Evidence needed", plan["evidence_needed"]))
+    body += table(("Plan item", "Detail"), rows)
+    if plan["kind"] == "implementation":
+        body += "\n\n" + table(("AWS option", "Services / mapping IDs", "Approach", "Tradeoffs", "Evidence state"),
+            [(o["id"], o["aws_services"] + o["service_mapping_ids"], o["approach"], o["tradeoffs"],
+              o["verification"] + ": " + o["verification_notes"] + " / " + ", ".join(o["evidence"]))
+             for o in plan["options"]])
+    body += "\n\n" + table(("Step", "Action"), [(i, action) for i, action in enumerate(plan["steps"], 1)])
+    if plan["kind"] == "implementation":
+        body += "\n\n" + table(("Implementation area", "Required work"), [
+            (label, plan[key]) for label, key in (
+                ("Application", "application_changes"), ("Infrastructure", "infrastructure_changes"),
+                ("Data migration", "data_changes"), ("Permissions", "permissions"),
+                ("Operations", "operations"), ("Failure handling", "failure_handling"),
+                ("Cost and effort", "cost_and_effort"), ("Cutover", "cutover"), ("Rollback", "rollback"))])
+    body += "\n\n" + table(("Acceptance criteria",), [(x,) for x in gap["required_tests"]])
+    return body
+
+
 def sections(report):
-    starts = []
-    for title in HEADINGS:
-        matches = list(re.finditer(r"^## " + re.escape(title) + r"\s*$", report, re.M))
-        require(len(matches) == 1, "Missing/duplicate report section: " + title)
-        starts.append(matches[0].start())
-    require(starts == sorted(starts), "Shared report sections are out of order")
-    return [(start, starts[i + 1] if i + 1 < len(starts) else len(report)) for i, start in enumerate(starts)]
+    return report_format.sections(report, HEADINGS, "report")
 
 
 def render_report(report, data, outcomes):
-    for name, body in blocks(data, outcomes).items():
-        start, end = sections(report)[SECTIONS[name]]
-        begin, finish = f"<!-- report:{name}:begin -->", f"<!-- report:{name}:end -->"
-        replacement = begin + "\n" + body + "\n" + finish
-        matches = list(re.finditer(re.escape(begin) + r".*?" + re.escape(finish), report, re.S))
-        if matches:
-            m = matches[0]
-            require(len(matches) == 1 and start <= m.start() < m.end() <= end, "Misplaced/duplicate shared table")
-            report = report[:m.start()] + replacement + report[m.end():]
+    result = report_format.insert_blocks(report, blocks(data, outcomes), SECTIONS, "report", HEADINGS)
+    if data.get("report_revision", 1) >= 2 and data["mode"] == "code_assessment":
+        start, end = sections(result)[6]
+        content = result[start:end]
+        svg = "architecture/migration-deployment-architecture.svg"
+        drawio = "architecture/migration-deployment-architecture.drawio"
+        if report_format.is_html(result):
+            from html.parser import HTMLParser
+            class ArchitectureLinks(HTMLParser):
+                def __init__(self):
+                    super().__init__()
+                    self.image = False
+                    self.editable = False
+                def handle_starttag(self, tag, attrs):
+                    attrs = dict(attrs)
+                    if tag == "img" and attrs.get("src") == svg and text(attrs.get("alt")):
+                        self.image = True
+                    if tag == "a" and attrs.get("href") == drawio:
+                        self.editable = True
+            links = ArchitectureLinks()
+            links.feed(content)
+            require(links.image and links.editable,
+                    "Code report section 7 must display the source/target SVG and link editable Draw.io")
         else:
-            require(begin not in report and finish not in report, "Broken shared table markers")
-            report = report[:end].rstrip() + "\n\n" + replacement + "\n\n" + report[end:]
-    return report
+            require(re.search(r"!\[[^\]]+\]\(" + re.escape(svg) + r"\)", content)
+                    and re.search(r"(?<!!)\[[^\]]+\]\(" + re.escape(drawio) + r"\)", content),
+                    "Code report section 7 must display the source/target SVG and link editable Draw.io")
+    return result
 
 
 def audit(root, render=False, historical=False):
     root = Path(root)
     data = load(local(root, "report-contract.json"))
     outcomes = validate(root, data, historical=historical)
-    path = local(root, "assessment.md")
+    path = report_format.report_path(root)
     report = path.read_text(encoding="utf-8")
     expected = render_report(report, data, outcomes)
     for start, end in sections(expected):
-        content = re.sub(r"<!-- (?:report|assessment):.*?:begin -->.*?<!-- (?:report|assessment):.*?:end -->",
-                         "", expected[start:end], flags=re.S).split("\n", 1)[-1].strip()
-        require(content and not re.fullmatch(r"\[[^\]]+\]\([^)]+\)[.]?", content),
+        require(report_format.substantive(expected, start, end),
                 "Report sections need findings or a substantive not-applicable explanation")
     if render:
         path.write_text(expected, encoding="utf-8")

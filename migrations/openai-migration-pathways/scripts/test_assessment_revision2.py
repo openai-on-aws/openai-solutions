@@ -65,7 +65,7 @@ class RevisionTwoTests(unittest.TestCase):
 
     def test_excluded_target_rejected(self):
         self.data['models'][0]['model_id']='openai.gpt-oss-120b';self.save()
-        with self.assertRaisesRegex(ValueError,'approved nine'):verify_assessment.audit(self.root,render=True)
+        with self.assertRaisesRegex(ValueError,'approved target policy'):verify_assessment.audit(self.root,render=True)
 
     def test_selected_row_must_match(self):
         self.route['route_selection']['selected_candidate_id']='invented-route';self.save()
@@ -77,7 +77,7 @@ class RevisionTwoTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'pin a local registry'):advisor.audit(self.root)
 
     def test_historical_replay_not_current_claim(self):
-        self.result=engine.evaluate(self.registry,self.req,'2026-12-01');self.save();verify_assessment.audit(self.root,render=True)
+        self.result=engine.evaluate(self.registry,self.req,'2027-01-01');self.save();verify_assessment.audit(self.root,render=True)
         advisor.audit(self.root,historical=True)
         with self.assertRaisesRegex(ValueError,'future-dated'):advisor.audit(self.root)
 
@@ -96,6 +96,8 @@ class AdapterRouteTests(unittest.TestCase):
     def test_new_and_legacy_models(self):
         self.assertEqual(self.Route('gpt-6.1-sol','us-east-1','bedrock-mantle','in-region').model,'openai.gpt-6.1-sol')
         self.assertEqual(self.Route('terra','us-east-1','bedrock-runtime','us').model,'us.openai.gpt-5.6-terra')
+        self.assertEqual(self.Route('gpt-6.2-sol','us-east-1','bedrock-runtime','us').model,'us.openai.gpt-6.2-sol')
+        self.assertEqual(self.Route('gpt-5.6-terra','us-gov-west-1','bedrock-runtime','us-gov').model,'us-gov.openai.gpt-5.6-terra')
 
     def test_bad_route_and_excluded_model(self):
         for args in [('gpt-6.1-sol','us-west-2','bedrock-mantle','in-region'),('gpt-oss-120b','us-east-1','bedrock-mantle','in-region'),('gpt-6.1-sol','us-east-1','bedrock-runtime','global')]:
