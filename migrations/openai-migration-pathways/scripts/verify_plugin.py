@@ -44,6 +44,8 @@ def verify(root, repository=None):
     registry = verify_report.load(root / "data/capabilities.json")
     evaluate_routes.validate_registry(registry, root / "data")
     verify_report.audit(root / "examples/discovery-report", historical=True)
+    if (root / "examples/gap-plans-report").is_dir():
+        verify_report.audit(root / "examples/gap-plans-report", historical=True)
     if repository is not None:
         repository = Path(repository).resolve()
         catalog = verify_report.load(repository / ".agents/plugins/marketplace.json")

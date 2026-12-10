@@ -21,6 +21,8 @@ Ask only the next one to three high-impact questions. Reuse answers and distingu
 
 For every full saved discovery or code-assessment report, read [references/shared-report.md](references/shared-report.md). Both modes use the same nine main sections and require linked route comparisons, a central gap/blocker register in section 8, orchestration designs in section 5, and Azure-to-AWS service mappings in section 6. Generate `assessment.html` as the primary report by default, using embedded styling, section navigation and print styles. Save report-contract.json and render/check the tables with verify_report.py. Generate Markdown only when explicitly requested; historical Markdown reports remain verifiable. State why a section has no entries; missing information is not evidence of absence. Brief advisory answers do not require the full artifact workflow.
 
+New full reports use shared `report_revision: 2`. Read [references/gap-implementation.md](references/gap-implementation.md) for requirement-linked plans. Include AWS implementation detail in section 8 only for gaps established by confirmed requirements or inspected code. Unanswered requirements receive investigation tasks. Do not add generic embedding, batch, retrieval or other remediation sections. Each plan references the actual requirement, evidence, service mapping and any relevant orchestration. If no gaps are identified, state the assessed scope and coverage limits without creating implementation subsections.
+
 ## Intake and scope
 
 Accept a GitHub URL with an optional branch, tag, commit, or subdirectory. Resolve mutable refs to a commit using an available GitHub connector or Git tooling and record it; do not ask the user to look up a SHA. Analyze the entire repository unless they request a narrower scope. Resolve checkout-relative paths from the repository, never from a developer-specific machine path.
@@ -60,6 +62,8 @@ When a live deployment page is requested, follow the deployment-page launcher in
 After repository analysis, available Azure evidence, resource bindings, requirements, and AWS design, read [references/architecture.md](references/architecture.md). Produce one end-to-end deployment architecture in JSON, editable Draw.io, and self-contained SVG. It must show Azure current state, migration/coexistence connections, and AWS target placement—not migration-wave boxes. Keep evidence states and blockers in the JSON and assessment. The customer-facing drawing is topology-focused and does not print `planned`, `inferred`, `blocked`, `conditional`, or `unknown` on every resource.
 
 Use the bundled `../../scripts/render_architecture.py` relative to this skill directory to render the resolved graph. It uses standard Python only; it is not a custom runtime. The reference gives the input contract and command. Codex supplies the architecture decisions and layout; the helper keeps both drawings synchronized and checks common geometry errors.
+
+For every new code assessment, display the source and proposed AWS target architecture in HTML section 7 and link the editable Draw.io file, including assessments without a deployment package. Follow the exact paths and embedding example in the architecture reference. Keep unverified deployment details explicit in the report; do not invent discovered cloud infrastructure.
 
 ## Validation and handoff
 

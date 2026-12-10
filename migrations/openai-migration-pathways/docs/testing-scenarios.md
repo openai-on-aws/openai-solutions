@@ -1,4 +1,4 @@
-# Release 0.5.0-rc.1 acceptance scenarios
+# Release 0.5.0-rc.2 acceptance scenarios
 
 Run `python3 -B -m unittest discover -s scripts -p 'test_*.py'` from the plugin root. Tests separate synthetic engine rules from assertions about the reviewed catalog. They perform no cloud/model calls.
 
@@ -33,3 +33,21 @@ A passing suite proves the tested rules and artifact consistency. Account quotas
 Generate HTML for discovery and code reports, validate all nine sections, change a JSON finding and ensure stale tables fail. Include source text containing markup, ampersands and pipes to verify safe escaping. Verify the historical Markdown example independently. Open HTML in a browser and exercise section navigation. The deployment viewer must render HTML inside a sandboxed frame and retain readiness gating.
 
 Evaluate GPT-6.2 Sol streaming schema versus Astra, Runtime search and projects conflicts, 30-minute versus 12-hour prefix reuse, watermarking across speed tiers and partitions, and expired provider NO versus explicit hard constraints. Check the Astra promotional end date. BMA cases must distinguish Gateway MCP, unsupported custom functions, retained sessions versus ZDR, execution environments and unverified model/profile qualification.
+
+## Conditional gap plans
+
+Run `python3 -B scripts/verify_report.py examples/gap-plans-report`. Its fictional
+requirements justify embedding/index and batch migration plans; the unanswered
+retention question produces an investigation task. All AWS options remain
+unverified candidates.
+
+Reject missing plans, invented/excluded requirements, confirmed assumptions,
+requirements supported only by provider documentation, unrelated scope, orphan
+orchestration, cyclic dependencies and unsupported implementation claims. When
+the assessed scope has no gaps, verify that no implementation subsection is
+generated. An unchanged revision-1 report must still replay historically.
+
+For revision-2 code reports without a deployment package, require both source
+and target services in the graph, matching SVG/Draw.io renderings, and the
+displayed SVG plus editable link in section 7. Check that offline exports retain
+these artifacts.

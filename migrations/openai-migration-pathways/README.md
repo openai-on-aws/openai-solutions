@@ -1,113 +1,100 @@
 # OpenAI Migration Pathways
 
-OpenAI Migration Pathways is a Codex plugin that helps teams assess and plan migrations from Azure OpenAI or direct OpenAI integrations to Amazon Bedrock. Starting from customer requirements or a code repository, it identifies workloads and dependencies, evaluates model, API, and Region combinations against an evidence-based compatibility catalog, and checks requirements such as residency, caching, streaming, structured outputs, and tool use. It generates an HTML migration report by default with route recommendations, gaps and blockers, proposed orchestration, Azure-to-AWS service mappings, and validation steps. When requested, it also prepares architecture diagrams, application changes, and deployment artifacts, while recording assumptions, implementation status, and readiness for deployment.
+A Codex plugin for planning migrations from Azure OpenAI or direct OpenAI integrations to Amazon Bedrock.
 
-See [installation](INSTALL.md), [the catalog](docs/compatibility-catalog.md), [release notes](docs/release-0.5.0-rc.1.md), and [refresh procedure](docs/refreshing-evidence.md).
+Start with requirements or a code repository. The plugin compares model and API options, identifies migration gaps, and produces an **HTML report** with recommendations, AWS service mappings and next steps. It can also prepare application changes and deployment source when requested.
 
-## How to use it
+## Get started
 
-Use the plugin through a normal conversation in Codex. Provide your requirements or a repository, and Codex uses the plugin's instructions, compatibility catalog and evaluation scripts to produce the assessment.
+Follow the [installation guide](INSTALL.md), then start a new Codex chat and select the plugin or mention `$openai-migration-pathways`.
 
-### 1. Install it once
+For local testing, follow the guide to build an `openai-solutions-dev` package. Direct repository installs and shared releases use `openai-solutions`; use the marketplace name supplied with your package.
 
-For the shared release folder, extract the complete package and run:
-
-```bash
-codex plugin marketplace add /absolute/path/to/extracted-package
-codex plugin add openai-migration-pathways@openai-solutions
-```
-
-Keep the entire extracted folder, including the hidden `.agents` directory. Start a new Codex chat after installation. See [installation instructions](INSTALL.md) for prerequisites, installing from a repository checkout, and the GitHub installation option once this contribution is merged.
-
-### 2. Choose how to start
-
-Select the plugin in Codex or name it in your message. Start with the scope you need:
+Choose a starting point:
 
 **Discovery — requirements without code**
 
-> Use $openai-migration-pathways. We have an Azure OpenAI document assistant using hosted file search, streaming and conversation history. We need US data residency, authorized citations and strict JSON answers. Produce a full discovery assessment with routes, blockers, orchestration proposals and Azure-to-AWS mappings. Do not inspect a repository.
+> Use $openai-migration-pathways. Assess our Azure OpenAI document assistant for migration to Bedrock. We need US data residency, streaming, citations and strict JSON output. Generate a full HTML report. Do not inspect a repository.
 
 **Code assessment — a repository or local folder**
 
-> Use $openai-migration-pathways. Assess this repository: [repository URL or local path]. Target AWS Region: us-east-1. Identify application routes, AI features, migration gaps, required orchestration and Azure-to-AWS service mappings. Produce the full assessment. Do not deploy.
+> Use $openai-migration-pathways. Assess [repository URL or local path] for migration to AWS in us-east-1. Generate the full HTML report, including source and target architecture diagrams in section 7 and editable Draw.io files. Do not deploy.
 
 **Implementation — after reviewing the assessment**
 
-> Use $openai-migration-pathways. Use the assessment to prepare the application changes, AWS infrastructure source, unified architecture and validation plan. Keep unresolved decisions visible. Do not deploy.
+> Use $openai-migration-pathways. Prepare the application changes, AWS infrastructure source and validation plan from this assessment. Keep unresolved decisions visible. Do not deploy.
 
-### 3. Answer the important follow-up questions
+The plugin asks about missing requirements that affect its recommendations: models, features, processing locations, retention, acceptable application changes, performance and cost. Discovery and offline assessment need no cloud credentials; code assessment needs repository access.
 
-The plugin clarifies information that affects the route, including:
+## What you receive
 
-- Required models, APIs and features.
-- Allowed processing locations and data-retention requirements.
-- Whether application-managed retrieval or conversation history is acceptable.
-- Performance, cost and operational constraints.
-
-You do not need to edit the compatibility JSON or run evaluation scripts yourself. Discovery and offline assessment do not require cloud credentials; repository access is needed for code assessment.
-
-### 4. Review the results and continue in the same chat
-
-The report identifies recommended and rejected routes, blockers, orchestration designs, service mappings and next validation steps. With code, it adds file references and concrete implementation findings.
-
-Continue with requests such as:
-
-> Explain G03, compare the two proposed routes, and show what code must change before migration.
-
-Use the gap IDs and route names from your own report. An assessment describes required orchestration; implementing and validating it is a separate step.
-
-## What the customer receives
-
-Every full saved assessment includes readable Markdown and a shared JSON contract:
+Every full assessment includes an HTML report and supporting JSON records. Markdown is available when explicitly requested. The report has nine sections:
 
 1. Decision and target-model recommendations.
-
 2. Scope, evidence and execution provenance.
-
 3. Workload and route inventory.
-
 4. Source AI contracts.
-
-5. Bedrock feature mapping and API migration, including orchestration designs.
-
+5. Bedrock feature mapping and API migration — including **existing and proposed orchestration designs**.
 6. Azure-to-AWS service mapping.
-
 7. Unified architecture and data flows.
-
-8. Deployment implementation and gaps, including the central gap and blocker register.
-
+8. Deployment implementation and gaps — including the **central gap and blocker register**.
 9. Validation, readiness and next actions.
 
-## How the plugin builds a migration plan
+Section 8 adds an AWS implementation plan only for gaps tied to confirmed requirements or inspected code. Unanswered requirements get investigation tasks; reports without identified gaps have no implementation subsections. Relevant orchestration designs remain in section 5. Code assessments add file references and implementation findings. Continue in the same chat to compare alternatives or work through a gap.
 
-The plugin combines **Codex analysis with a deterministic compatibility evaluator**. Codex gathers requirements and, when a repository is supplied, traces application entry points, AI SDK calls, configuration and dependencies. It turns each AI workload into explicit constraints covering features, APIs, geography, retention and operational needs.
+[View the requirement-linked gap-plan example](examples/gap-plans-report/assessment.html) or the [historical discovery report](examples/discovery-report/assessment.html).
 
-The evaluator checks those constraints against `data/capabilities.json`, which contains model capabilities backed by dated AWS and OpenAI documentation. It evaluates each exact **model + endpoint + API + Region + routing configuration** against the complete feature combination. Results are classified as **YES** (documented compatibility), **NO** (incompatible), **VERIFY** (unresolved evidence), or **ORCHESTRATED** (requires an accepted application workaround).
+## How it works
 
-Codex uses these results, customer preferences and documented tradeoffs to propose a route and migration plan. Gaps become concrete application changes, orchestration designs, Azure-to-AWS mappings and validation tasks, while original incompatibilities remain visible. Report validators check consistency between the recommendations, saved evaluations and evidence. Account access, model quality, performance and deployment readiness require separate verification.
+Codex gathers requirements and inspects supplied code. Python helpers compare each required model, endpoint, API, Region and routing combination against dated AWS and OpenAI evidence.
 
-## Current candidate
+| Result | Meaning |
+| --- | --- |
+| YES | Documented compatibility |
+| NO | Incompatible |
+| VERIFY | Missing, conflicting or outdated evidence |
+| ORCHESTRATED | Requires an accepted application workaround |
 
-Version 0.5.0-rc.1 adds GPT-6.2 Astra, GPT-6.2 Sol and GPT-6.1 Terra; refreshes evidence through December 9, 2026; and separates managed-agent preview from inference. Historical Markdown reports and v2 evaluations remain reproducible. [Open the example HTML report](examples/discovery-report/assessment.html).
+Validators check that the report agrees with its saved evidence and evaluations. Account access, model quality, performance and deployment readiness require separate verification.
 
-## Example scenarios
+## Plugin structure
 
-Paste any of these into the OpenAI Migration Pathways agent to exercise discovery mode.
+The plugin lives in `migrations/openai-migration-pathways/` within the repository.
 
-### Scenario 1 — EU residency vs. US-only model
+```text
+openai-migration-pathways/
+├── plugin.json       Plugin identity, version and metadata
+├── .codex-plugin/    Compatibility manifest for Codex
+├── skills/           Workflow instructions and report requirements
+├── data/             Model capabilities and dated source evidence
+├── scripts/          Evaluation, rendering, validation and packaging
+├── assets/           Templates, workbook and application examples
+├── examples/         Sample requirements and reports
+└── docs/             Testing, maintenance and release guidance
+```
 
-> Migrate our Azure OpenAI customer-support assistant to Bedrock. It uses streaming and client-side tools, and we rely on prompt caching for a long shared system prompt. Hard requirement: all inference and cached data must stay within the EU — this is a regulated banking customer. Which Bedrock pathway supports this, and if none does, what are our options?
+Codex performs the analysis and writes the findings using [the skill instructions](skills/openai-migration-pathways/SKILL.md). These Python helpers support that work:
 
-### Scenario 2 — Structured outputs for a data-extraction pipeline
+| Script | Purpose |
+| --- | --- |
+| [evaluate_routes.py](scripts/evaluate_routes.py) | Compare requirements against model and API capabilities |
+| [report_format.py](scripts/report_format.py) | Create the HTML report structure |
+| [verify_report.py](scripts/verify_report.py) | Render report tables and check consistency |
+| [verify_assessment.py](scripts/verify_assessment.py) | Validate code-assessment coverage and findings |
+| [render_architecture.py](scripts/render_architecture.py) | Generate synchronized SVG and Draw.io diagrams |
+| [verify_package.py](scripts/verify_package.py) | Check deployment-package completeness and consistency |
+| [package_plugin.py](scripts/package_plugin.py) | Build the installable plugin package |
 
-> We have a direct OpenAI document-extraction service moving to Bedrock. It needs strict structured JSON outputs (a fixed schema), plus streaming and client tools. No prompt caching, no guardrails. US geography is fine, any US Region works. Which model and API should we use, and is strict structured output actually native or does it need verification?
+## Current version
 
-### Scenario 3 — Zero-retention vs. background + stored state
+Last updated: December 9, 2026.
 
-> Our Azure OpenAI agent runs long background jobs and keeps stored conversation state across turns. We're migrating to Bedrock under a strict zero-data-retention policy for a healthcare client. We also want streaming. Can we keep background execution and stored state under ZDR, and what exactly has to change if not?
+Version **0.5.0-rc.2** adds conditional AWS gap plans and requires source/target diagrams in code-assessment reports. It retains the twelve-model catalog, managed-agent preview evaluation and evidence reviewed on December 9, 2026. Historical reports remain readable.
 
-## Licensing and publication
+[Release notes](docs/release-0.5.0-rc.2.md) · [Compatibility catalog](docs/compatibility-catalog.md) · [Test scenarios](docs/testing-scenarios.md) · [Evidence refresh](docs/refreshing-evidence.md) · [Publishing](docs/publishing.md)
 
-Original code follows MIT-0 and original documentation follows CC-BY-SA-4.0, matching the repository. Third-party artwork and captured provider documentation retain their own terms; see [LICENSING.md](LICENSING.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Authors: EB Khiyami.
+## License
 
-See [publishing and release checks](docs/publishing.md) for the marketplace layout, CI, release tags and archive verification.
+Original code: MIT-0. Original documentation: CC-BY-SA-4.0. Third-party artwork and provider documentation retain their own terms. See [LICENSING.md](LICENSING.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+Author: EB Khiyami (ekhiyami@amazon.com)

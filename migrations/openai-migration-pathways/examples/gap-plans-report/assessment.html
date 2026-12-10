@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Conditional AWS gap implementation plans</title><style>
+:root{color-scheme:light;--ink:#17324d;--muted:#52677c;--line:#dce5ed}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f4f7fa;font:16px/1.65 system-ui,sans-serif}
+header,main,nav,footer{max-width:1440px;margin:auto;padding:24px 4vw}
+header{padding-top:52px}header p,footer{color:var(--muted)}h1{font-size:clamp(28px,4vw,44px);line-height:1.2}
+h2{font-size:24px;line-height:1.35;margin-top:0}h3{font-size:18px}
+nav{background:#e8eff5}nav ol{columns:2;margin:0;padding-left:24px}a{color:#075a9c}
+a:focus-visible{outline:3px solid #bd7900;outline-offset:3px}
+section{background:white;border:1px solid var(--line);border-radius:12px;padding:28px;margin:24px 0;scroll-margin-top:24px}
+.table-scroll{overflow-x:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;border:1px solid var(--line);padding:12px;min-width:125px;overflow-wrap:anywhere}
+th{background:#244e73;color:white;font-weight:600}tbody tr:nth-child(even){background:#f4f7fa}
+code{font-size:.9em;background:#edf2f6;padding:2px 4px;overflow-wrap:anywhere}
+figure{margin:24px 0}figure img{display:block;max-width:100%;height:auto}figcaption{color:var(--muted);font-size:14px}
+@media(max-width:700px){nav ol{columns:1}section{padding:18px}header,main,nav,footer{padding-left:16px;padding-right:16px}}
+@media print{body{background:white;font-size:10pt}header,main,nav,footer{max-width:none;padding:8px}
+nav{display:none}section{border:0;padding:0;margin:20px 0;break-inside:auto}h2,h3{break-after:avoid}
+.table-scroll{overflow:visible}table{font-size:8pt;table-layout:fixed}th,td{min-width:0;padding:5px}
+thead{display:table-header-group}tr{break-inside:avoid}a{color:inherit}}
+</style></head>
+<body>
+<header><p>OpenAI Migration Pathways</p><h1>Conditional AWS gap implementation plans</h1><p>Evidence, decisions, and implementation readiness</p></header>
+<nav aria-label="Report sections"><ol><li><a href="#section-1">Decision and target-model recommendations</a></li>
+<li><a href="#section-2">Scope, evidence and execution provenance</a></li>
+<li><a href="#section-3">Workload and route inventory</a></li>
+<li><a href="#section-4">Source AI contracts</a></li>
+<li><a href="#section-5">Bedrock feature mapping and API migration</a></li>
+<li><a href="#section-6">Azure-to-AWS service mapping</a></li>
+<li><a href="#section-7">Unified architecture and data flows</a></li>
+<li><a href="#section-8">Deployment implementation and gaps</a></li>
+<li><a href="#section-9">Validation, readiness and next actions</a></li></ol></nav>
+<main>
+<section id="section-1"><h2>Decision and target-model recommendations</h2>
+<p>No model, API or AWS service combination is selected. Compare the relevant candidates in section 8 after confirming the source contracts. Provider support and account access remain unverified.</p>
+</section>
+<section id="section-2"><h2>Scope, evidence and execution provenance</h2>
+<p>This is a fictional discovery example based on the supplied requirements. Two confirmed workload needs justify implementation plans; the unanswered retention requirement creates an investigation task.</p>
+
+<!-- report:scope:begin -->
+<p>Mode: discovery. Scope: Fictional embedding and batch migration requirements only.</p>
+<p>Limitations: Description-based example. No repository, account, provider documentation, implementation, acceptance or runtime verification. All AWS options are candidates requiring qualification.</p>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Workload</th><th scope="col">Scope status</th><th scope="col">Description</th><th scope="col">Evidence</th></tr></thead><tbody>
+<tr><td>documents / Document processing</td><td>confirmed</td><td>Embedding/index migration and nightly batch enrichment</td><td>requirements</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Evidence ID</th><th scope="col">Basis</th><th scope="col">Description</th><th scope="col">Saved artifact</th></tr></thead><tbody>
+<tr><td>requirements</td><td>user_description</td><td>Fictional supplied requirements; no provider availability claim</td><td>requirements.txt</td></tr>
+</tbody></table></div>
+<h3>Requirement applicability</h3>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Requirement</th><th scope="col">Status / basis</th><th scope="col">Affected routes / services</th><th scope="col">Evidence</th></tr></thead><tbody>
+<tr><td>req-embeddings / Migrate the embedding pipeline while preserving document access and retrieval quality</td><td>confirmed / user_requirement</td><td>embeddings; embeddings-service</td><td>requirements</td></tr>
+<tr><td>req-batch / Migrate the nightly enrichment job with complete per-item result reconciliation</td><td>confirmed / user_requirement</td><td>batch; batch-service</td><td>requirements</td></tr>
+<tr><td>req-retention / Confirm retention and deletion obligations for batch inputs and results</td><td>unresolved / user_requirement</td><td>batch; batch-service</td><td>requirements</td></tr>
+</tbody></table></div>
+<!-- report:scope:end -->
+
+</section>
+<section id="section-3"><h2>Workload and route inventory</h2>
+<p>The scoped routes are document embedding/index migration and nightly batch enrichment. The generation inference catalog does not establish embedding or bulk-job support.</p>
+
+<!-- report:routes:begin -->
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Route / workload</th><th scope="col">Source interface</th><th scope="col">Selected target configuration</th><th scope="col">Compatibility</th><th scope="col">Rationale</th><th scope="col">Candidate counts</th><th scope="col">Evidence</th></tr></thead><tbody>
+<tr><td>embeddings / documents</td><td>Existing embedding API and vector index</td><td>No selected candidate</td><td>VERIFY</td><td>Requirement is stated; exact source and AWS API qualification remain unresolved.</td><td>{}</td><td>requirements</td></tr>
+<tr><td>batch / documents</td><td>Existing batch inference interface</td><td>No selected candidate</td><td>VERIFY</td><td>Requirement is stated; exact source and AWS API qualification remain unresolved.</td><td>{}</td><td>requirements</td></tr>
+</tbody></table></div>
+<!-- report:routes:end -->
+
+</section>
+<section id="section-4"><h2>Source AI contracts</h2>
+<p>Capture the original embedding model and preprocessing, vector dimensions and metric, chunking, metadata and authorization behavior. For batch, capture job state, request/result schemas, item IDs, deadlines, errors and cancellation. These details remain unconfirmed here.</p>
+</section>
+<section id="section-5"><h2>Bedrock feature mapping and API migration</h2>
+<p>The proposed flows below apply only to the identified embedding and batch gaps. They are design-only candidates, not accepted or implemented work. A worker scheduler does not establish native provider batch support.</p>
+
+<!-- report:orchestrations:begin -->
+<h3>Existing and proposed orchestration</h3>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">ID / name</th><th scope="col">Routes / services / gaps</th><th scope="col">Control flow</th><th scope="col">State / permissions</th><th scope="col">Failures / behavior changes</th><th scope="col">Origin / acceptance / implementation</th><th scope="col">Required tests</th></tr></thead><tbody>
+<tr><td>embedding-rebuild / Embedding rebuild</td><td>embeddings; embeddings-service; embedding-migration</td><td>Read a versioned source manifest and enforce access scope; Extract and chunk; generate compatible embeddings only if rebuild is required; Checkpoint and load a new index; reconcile updates/deletions; Validate retrieval and permissions before switching the index</td><td>Document/chunk IDs, source versions, ACL metadata, job checkpoints and index versions / Use scoped job roles and preserve data access rules.</td><td>Bound retries, record terminal failures and prevent duplicate publication. / Exact source parity and target service behavior remain unverified.</td><td>proposed / proposed / design_only</td><td>Reconcile partial failures and confirm access controls</td></tr>
+<tr><td>batch-processing / Batch processing</td><td>batch; batch-service; batch-migration</td><td>Validate input manifest and allocate stable item IDs; Submit the qualified batch job or bounded worker tasks; Collect results/errors, retry eligible failures and reconcile IDs; Publish the completed manifest only after validation</td><td>Job ledger, item IDs, checkpoints and immutable result manifests / Use scoped job roles and preserve data access rules.</td><td>Bound retries, record terminal failures and prevent duplicate publication. / Exact source parity and target service behavior remain unverified.</td><td>proposed / proposed / design_only</td><td>Reconcile partial failures and confirm access controls</td></tr>
+</tbody></table></div>
+<!-- report:orchestrations:end -->
+
+</section>
+<section id="section-6"><h2>Azure-to-AWS service mapping</h2>
+<p>Mappings remain conditional until the exact AWS embedding model, API, Region, storage and job contract are qualified. No one-to-one service equivalence is claimed.</p>
+
+<!-- report:service_mappings:begin -->
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">ID / workloads / routes</th><th scope="col">Azure source / evidence state</th><th scope="col">AWS target</th><th scope="col">Pattern / decision</th><th scope="col">Rationale</th><th scope="col">Changes / dependencies</th><th scope="col">Evidence</th></tr></thead><tbody>
+<tr><td>embeddings-service / documents, embeddings</td><td>Existing embedding API and vector index / reported</td><td>AWS embedding pipeline and vector store; exact model and services unresolved</td><td>refactor / conditional</td><td>Candidate architecture only; verify exact service, model, API and Region before accepting.</td><td>Inventory the source contract and qualify the AWS options in the linked gap plan</td><td>requirements</td></tr>
+<tr><td>batch-service / documents, batch</td><td>Existing batch inference interface / reported</td><td>AWS batch API or managed worker workflow; exact route unresolved</td><td>refactor / conditional</td><td>Candidate architecture only; verify exact service, model, API and Region before accepting.</td><td>Inventory the source contract and qualify the AWS options in the linked gap plan</td><td>requirements</td></tr>
+</tbody></table></div>
+<!-- report:service_mappings:end -->
+
+</section>
+<section id="section-7"><h2>Unified architecture and data flows</h2>
+<p>Candidate data flow: authorized source documents and versioned manifests → a qualified ingestion/job pipeline → target index or reconciled results. This description-only example does not claim a discovered deployment architecture. A code assessment must display source and target diagrams here.</p>
+</section>
+<section id="section-8"><h2>Deployment implementation and gaps</h2>
+<p>Each plan below is tied to a supplied requirement and an identified gap. The retention question receives an investigation task, not an assumed AWS implementation. No other migration features are assumed.</p>
+
+<!-- report:blockers:begin -->
+<h3>Central gap and blocker register</h3>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">ID / finding</th><th scope="col">Affected routes / services</th><th scope="col">Kind / priority / status</th><th scope="col">Impact / blocked stages</th><th scope="col">Owner / resolution</th><th scope="col">Acceptance tests</th><th scope="col">Evidence</th></tr></thead><tbody>
+<tr><td>embedding-migration / Embedding and index migration approach is not yet qualified</td><td>embeddings; embeddings-service</td><td>implementation / high / open</td><td>The relevant workload cannot be considered migration-ready until this gap is addressed. / implementation, validation, cutover</td><td>Application and data owners / Qualify, accept and implement the linked AWS plan; no completion is claimed.</td><td>Verify reuse or rebuild decision from model/preprocessing/vector-space compatibility evidence; Meet agreed retrieval-quality and citation criteria on representative queries; Reject cross-tenant access and remove deleted/revoked documents; Reconcile backfill and changes; demonstrate resume and rollback</td><td>requirements</td></tr>
+<tr><td>batch-migration / Source batch contract lacks a qualified AWS implementation</td><td>batch; batch-service</td><td>implementation / high / open</td><td>The relevant workload cannot be considered migration-ready until this gap is addressed. / implementation, validation, cutover</td><td>Application and data owners / Qualify, accept and implement the linked AWS plan; no completion is claimed.</td><td>Reconcile every input to one published output or explicit terminal error; Demonstrate bounded retries, partial-failure recovery, cancellation and deduplication; Meet the agreed schema, quality, deadline, budget and retention criteria</td><td>requirements</td></tr>
+<tr><td>retention-decision / Bulk input and output retention requirements are unanswered</td><td>batch; batch-service</td><td>missing_information / high / open</td><td>The relevant workload cannot be considered migration-ready until this gap is addressed. / implementation, validation, cutover</td><td>Application and data owners / Obtain the retention decision and service evidence; do not prescribe storage lifetimes before it is known.</td><td>Confirm the requirement with the data owner and evaluate selected service behavior</td><td>requirements</td></tr>
+</tbody></table></div>
+<h3>AWS implementation plan: embedding-migration</h3>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Plan item</th><th scope="col">Detail</th></tr></thead><tbody>
+<tr><td>Gap / impact</td><td>Embedding and index migration approach is not yet qualified / The relevant workload cannot be considered migration-ready until this gap is addressed.</td></tr>
+<tr><td>Requirement / evidence</td><td>req-embeddings; requirements</td></tr>
+<tr><td>Owner / status</td><td>Application and data owners / design_only</td></tr>
+<tr><td>Resolution</td><td>Qualify, accept and implement the linked AWS plan; no completion is claimed.</td></tr>
+<tr><td>Depends on gaps</td><td>None recorded</td></tr>
+<tr><td>Orchestration IDs (section 5)</td><td>embedding-rebuild</td></tr>
+<tr><td>Recommended option</td><td>Unresolved</td></tr>
+<tr><td>Selection rationale</td><td>Choose only after source-vector compatibility, permissions, ingestion behavior and required retrieval quality are established.</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">AWS option</th><th scope="col">Services / mapping IDs</th><th scope="col">Approach</th><th scope="col">Tradeoffs</th><th scope="col">Evidence state</th></tr></thead><tbody>
+<tr><td>managed-ingestion</td><td>Amazon Bedrock Knowledge Bases; Amazon S3; embeddings-service</td><td>Assess managed ingestion with a supported embedding model and compatible vector store.</td><td>Less custom ingestion code; model choices, parsing, chunking, ACL filtering, update/deletion behavior and vector-store support must fit the workload.</td><td>unverified: Illustrative candidate only. Confirm current official documentation, exact model/API/Region, quotas and account access before acceptance. / requirements</td></tr>
+<tr><td>application-pipeline</td><td>AWS Step Functions; AWS Batch or Amazon ECS workers; Amazon S3; Amazon OpenSearch Service or Aurora PostgreSQL with pgvector; embeddings-service</td><td>Assess an application-managed extraction, embedding and index-loading pipeline using a separately qualified embedding API.</td><td>More control over chunking, replay and incremental updates; the application owns scaling, idempotency, indexing and retrieval quality.</td><td>unverified: Illustrative candidate only. Confirm current official documentation, exact model/API/Region, quotas and account access before acceptance. / requirements</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Step</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td>1</td><td>Inspect the original embedding model/version, preprocessing, dimensions, normalization, similarity metric, chunking, metadata and access rules. Verify export access to vectors and original documents.</td></tr>
+<tr><td>2</td><td>Decide reuse versus rebuild. Matching dimensions alone does not establish a compatible vector space. If compatibility is proven, document reuse; otherwise generate document and query vectors with the same compatible target configuration.</td></tr>
+<tr><td>3</td><td>Qualify the AWS embedding model/API/Region and store. Review provider batch support separately; AWS Batch worker scheduling does not imply an embedding API supports native batch inference.</td></tr>
+<tr><td>4</td><td>Pilot extraction and chunking on representative documents. Preserve document/chunk IDs, source versions, ACLs and deletion markers; store a versioned manifest.</td></tr>
+<tr><td>5</td><td>Backfill into a new index using resumable jobs, bounded concurrency and per-item checkpoints. Reconcile counts, failures and permissions before publishing results.</td></tr>
+<tr><td>6</td><td>Apply incremental changes and deletions, run retrieval and isolation tests, then switch the reader after acceptance. Keep the previous index through the agreed rollback window.</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Implementation area</th><th scope="col">Required work</th></tr></thead><tbody>
+<tr><td>Application</td><td>Update ingestion and query embedding adapters together; add versioned index selection, tenant filters and citation resolution.</td></tr>
+<tr><td>Infrastructure</td><td>Provision only the selected pipeline, storage and index option after service qualification. Configure job tracking, encryption, networking and scoped runtime roles.</td></tr>
+<tr><td>Data migration</td><td>Rebuild only if required by compatibility findings. Preserve source documents, IDs, metadata and ACLs; reconcile backfill plus subsequent changes and deletions.</td></tr>
+<tr><td>Permissions</td><td>Separate source-read, temporary-storage, model-invocation and target-index permissions. Enforce tenant/document authorization on retrieval.</td></tr>
+<tr><td>Operations</td><td>Track processed, failed and pending documents, source/version checkpoints, throughput, costs and deletion lag; alert on stalled jobs and mismatched counts.</td></tr>
+<tr><td>Failure handling</td><td>Retry transient failures with limits; quarantine permanent failures with record IDs. Resume without duplicate publication. Do not mark the index ready while required documents or ACLs are missing.</td></tr>
+<tr><td>Cost and effort</td><td>Estimate after measuring corpus size, token counts, pilot throughput, retries and dual-index storage. No price or completion-time estimate is established here.</td></tr>
+<tr><td>Cutover</td><td>Require accepted retrieval-quality and access-control results plus a reconciled index and catch-up checkpoint; switch through a versioned configuration.</td></tr>
+<tr><td>Rollback</td><td>Restore the prior query/index pair, retain manifests and reconcile changes during the rollback window. If old assets are unavailable, record that rollback is blocked.</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Acceptance criteria</th></tr></thead><tbody>
+<tr><td>Verify reuse or rebuild decision from model/preprocessing/vector-space compatibility evidence</td></tr>
+<tr><td>Meet agreed retrieval-quality and citation criteria on representative queries</td></tr>
+<tr><td>Reject cross-tenant access and remove deleted/revoked documents</td></tr>
+<tr><td>Reconcile backfill and changes; demonstrate resume and rollback</td></tr>
+</tbody></table></div>
+<h3>AWS implementation plan: batch-migration</h3>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Plan item</th><th scope="col">Detail</th></tr></thead><tbody>
+<tr><td>Gap / impact</td><td>Source batch contract lacks a qualified AWS implementation / The relevant workload cannot be considered migration-ready until this gap is addressed.</td></tr>
+<tr><td>Requirement / evidence</td><td>req-batch; requirements</td></tr>
+<tr><td>Owner / status</td><td>Application and data owners / design_only</td></tr>
+<tr><td>Resolution</td><td>Qualify, accept and implement the linked AWS plan; no completion is claimed.</td></tr>
+<tr><td>Depends on gaps</td><td>retention-decision</td></tr>
+<tr><td>Orchestration IDs (section 5)</td><td>batch-processing</td></tr>
+<tr><td>Recommended option</td><td>Unresolved</td></tr>
+<tr><td>Selection rationale</td><td>Select the API or worker approach only after qualifying the exact model, job deadline, input/output schema, quota, price and retention contract.</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">AWS option</th><th scope="col">Services / mapping IDs</th><th scope="col">Approach</th><th scope="col">Tradeoffs</th><th scope="col">Evidence state</th></tr></thead><tbody>
+<tr><td>native-batch</td><td>Amazon Bedrock batch inference; Amazon S3; batch-service</td><td>Evaluate the native batch contract for the exact required model, API and Region.</td><td>Potentially less job-management code; model support, accepted input schema, completion window, quotas and partial-result behavior require verification.</td><td>unverified: Illustrative candidate only. Confirm current official documentation, exact model/API/Region, quotas and account access before acceptance. / requirements</td></tr>
+<tr><td>managed-workers</td><td>AWS Step Functions; AWS Batch or Amazon ECS workers; Amazon S3; batch-service</td><td>Orchestrate resumable workers that call a qualified inference API and publish reconciled output manifests.</td><td>Allows application-specific scheduling and retries; it retains API rate limits and does not automatically inherit native batch discounts or service-level guarantees.</td><td>unverified: Illustrative candidate only. Confirm current official documentation, exact model/API/Region, quotas and account access before acceptance. / requirements</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Step</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td>1</td><td>Record the source job schema, status transitions, cancellation semantics, item IDs, output ordering, deadline and failure/retry behavior.</td></tr>
+<tr><td>2</td><td>Verify each candidate against the exact model/API/Region, data boundaries, file formats, quotas, prices and completion expectations; resolve the retention blocker before accepting the design.</td></tr>
+<tr><td>3</td><td>Create versioned input manifests with stable item IDs and a job ledger. Submit the qualified native job or start bounded workers.</td></tr>
+<tr><td>4</td><td>Collect each successful output and terminal error. Check schema, reconcile every input ID, deduplicate published results and retry only eligible failures.</td></tr>
+<tr><td>5</td><td>Run representative workload and recovery tests, compare results with the source job, then transfer scheduling with an explicit rollback switch.</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Implementation area</th><th scope="col">Required work</th></tr></thead><tbody>
+<tr><td>Application</td><td>Implement a job adapter for submit/status/cancel/results and stable item IDs. Translate response and error formats explicitly.</td></tr>
+<tr><td>Infrastructure</td><td>Provision only the selected job scheduler/worker or native batch integration, storage, job ledger, alarms and scoped roles.</td></tr>
+<tr><td>Data migration</td><td>Use immutable input/output manifests and checksums. Apply confirmed lifecycle/deletion policies; do not invent a retention duration.</td></tr>
+<tr><td>Permissions</td><td>Scope source-read, destination-write and invocation access to the job. Separate operators from worker roles and protect outputs containing customer data.</td></tr>
+<tr><td>Operations</td><td>Monitor queue age, job duration, missing/failed items, retries, API throttling and measured spend against the accepted deadline and budget.</td></tr>
+<tr><td>Failure handling</td><td>Record terminal errors per item, bound retries and prevent duplicate publication. Define cancellation, restart and partially completed job behavior.</td></tr>
+<tr><td>Cost and effort</td><td>Benchmark a representative batch and include inference, worker time, storage, orchestration and retries. No assumed discount or completion SLA.</td></tr>
+<tr><td>Cutover</td><td>Reconcile every input to a validated result or explicit error; meet the agreed deadline and stop duplicate source scheduling before enabling the AWS schedule.</td></tr>
+<tr><td>Rollback</td><td>Disable new AWS submissions, retain job manifests and checkpoints, and resume the source scheduler without rerunning already published items.</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Acceptance criteria</th></tr></thead><tbody>
+<tr><td>Reconcile every input to one published output or explicit terminal error</td></tr>
+<tr><td>Demonstrate bounded retries, partial-failure recovery, cancellation and deduplication</td></tr>
+<tr><td>Meet the agreed schema, quality, deadline, budget and retention criteria</td></tr>
+</tbody></table></div>
+<h3>Clarification or investigation: retention-decision</h3>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Plan item</th><th scope="col">Detail</th></tr></thead><tbody>
+<tr><td>Gap / impact</td><td>Bulk input and output retention requirements are unanswered / The relevant workload cannot be considered migration-ready until this gap is addressed.</td></tr>
+<tr><td>Requirement / evidence</td><td>req-retention; requirements</td></tr>
+<tr><td>Owner / status</td><td>Application and data owners / blocked</td></tr>
+<tr><td>Resolution</td><td>Obtain the retention decision and service evidence; do not prescribe storage lifetimes before it is known.</td></tr>
+<tr><td>Depends on gaps</td><td>None recorded</td></tr>
+<tr><td>Orchestration IDs (section 5)</td><td>No orchestration required</td></tr>
+<tr><td>Evidence needed</td><td>Recorded data-owner retention and deletion requirements; Current exact-service evidence and permitted account configuration checks</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Step</th><th scope="col">Action</th></tr></thead><tbody>
+<tr><td>1</td><td>Ask the data owner for required retention/deletion periods, processing locations and backup obligations.</td></tr>
+<tr><td>2</td><td>Save the decision and verify candidate service behavior against it before accepting the batch plan.</td></tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Report data table" tabindex="0"><table><thead><tr><th scope="col">Acceptance criteria</th></tr></thead><tbody>
+<tr><td>Confirm the requirement with the data owner and evaluate selected service behavior</td></tr>
+</tbody></table></div>
+<!-- report:blockers:end -->
+
+</section>
+<section id="section-9"><h2>Validation, readiness and next actions</h2>
+<p>Readiness remains design-only. Resolve source details and retention, qualify exact service contracts, record decisions, then implement and test the plans. Offline consistency validation cannot establish AWS availability, retrieval quality, job performance or successful deployment.</p>
+</section>
+</main>
+<footer>Documentation compatibility does not establish account access or runtime behavior.</footer>
+</body></html>

@@ -30,6 +30,7 @@ section{background:white;border:1px solid var(--line);border-radius:12px;padding
 th,td{text-align:left;vertical-align:top;border:1px solid var(--line);padding:12px;min-width:125px;overflow-wrap:anywhere}
 th{background:#244e73;color:white;font-weight:600}tbody tr:nth-child(even){background:#f4f7fa}
 code{font-size:.9em;background:#edf2f6;padding:2px 4px;overflow-wrap:anywhere}
+figure{margin:24px 0}figure img{display:block;max-width:100%;height:auto}figcaption{color:var(--muted);font-size:14px}
 @media(max-width:700px){nav ol{columns:1}section{padding:18px}header,main,nav,footer{padding-left:16px;padding-right:16px}}
 @media print{body{background:white;font-size:10pt}header,main,nav,footer{max-width:none;padding:8px}
 nav{display:none}section{border:0;padding:0;margin:20px 0;break-inside:auto}h2,h3{break-after:avoid}

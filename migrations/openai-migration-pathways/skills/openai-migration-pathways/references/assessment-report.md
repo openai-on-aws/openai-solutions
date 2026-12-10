@@ -52,9 +52,14 @@ does not apply. A link to another artifact alone is insufficient.
 6. `Azure-to-AWS service mapping`: readable capability/service decisions,
    rationale and gaps, consistent with the canonical service mapping.
 7. `Unified architecture and data flows`: explain paths and boundaries using the
-   same route, mapping and graph IDs; link the unified Draw.io/SVG if requested.
+   same route, mapping and graph IDs. New code reports display the source and
+   proposed AWS target SVG in this section and link editable Draw.io, even without
+   a deployment package. See [architecture.md](architecture.md).
 8. `Deployment implementation and gaps`: actual supplied changes, missing ports,
-   configuration bindings and route acceptance criteria.
+   configuration bindings and route acceptance criteria. New shared revision-2
+   reports include the conditional plans in [gap-implementation.md](gap-implementation.md):
+   implementation detail only for confirmed, requirement-linked gaps; investigation
+   tasks for unanswered requirements; no generic remediation sections.
 9. `Validation, readiness and next actions`: source/documentation/static/build/
    runtime evidence separately; migration, rollback and unresolved decisions.
 

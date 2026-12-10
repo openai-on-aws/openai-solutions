@@ -1,0 +1,5 @@
+Fictional requirements for testing report presentation, not a customer or provider availability claim.
+R1: Replace an existing embedding model as part of an AWS migration. Assess whether vectors can be reused; if incompatible, rebuild from the accessible original documents. Preserve tenant ACLs, document IDs and metadata. Support incremental updates and deletions. The original model/version, dimensions, chunking settings and corpus size have not been verified.
+R2: Move an existing nightly document-enrichment batch workload to AWS. Each input needs a stable ID and a result or explicit error. Avoid duplicate published results and reconcile partial failures. Model, Region, volume, deadline and budget require qualification before selecting a provider API.
+R3: The retention period and deletion requirements for temporary bulk inputs and results are unanswered. Clarify them rather than assuming ZDR or indefinite storage.
+No repository, account, provider documentation or runtime behavior was checked for this fictional example. Every AWS option remains unverified. No implementation or acceptance is claimed.

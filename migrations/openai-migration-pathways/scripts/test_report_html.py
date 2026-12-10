@@ -102,6 +102,21 @@ class HTMLTests(unittest.TestCase):
             self.assertIn('href="deployment.html"',output)
             self.assertIn("Prepare AWS deployment",output)
 
+    def test_export_preserves_architecture_assets(self):
+        from test_gap_plans import add_code_architecture
+        add_code_architecture(self.root, "a" * 40)
+        (self.root / "validation.json").write_text(json.dumps({"readiness":"source_only","blockers":["Build not run"]}))
+        (self.root / "deployment").mkdir()
+        (self.root / "deployment/target.json").write_text("{}")
+        with tempfile.TemporaryDirectory() as parent:
+            target = Path(parent) / "export"
+            with patch.object(deployment_portal.verifier, "verify"):
+                deployment_portal.export_page(self.root, target)
+            for name in ("architecture.json", "migration-deployment-architecture.svg",
+                         "migration-deployment-architecture.drawio"):
+                self.assertEqual((target / "architecture" / name).read_bytes(),
+                                 (self.root / "architecture" / name).read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 {
-  "release": "0.5.0-rc.1",
-  "verified_at": "2026-12-09T19:45:35.776727+00:00",
-  "scope": "Local offline candidate validation. No hosted CI run, live AWS execution or fresh-chat activation is claimed.",
+  "release": "0.5.0-rc.2",
+  "verified_at": "2026-12-10T18:15:14.473366+00:00",
+  "scope": "Local offline candidate validation. No hosted CI run, live AWS execution, fresh-chat activation or visual review of the new HTML example is claimed. Registry facts and evidence review dates remain unchanged from rc.1.",
   "registry_version": "0.5.0-rc.1",
   "registry_sha256": "b2bc5046fb926aa2374ac5926dbe2c380a4086f39f8bcf297dba472c2121dc86",
   "inventory": {
@@ -14,36 +14,42 @@
   "checks": {
     "offline_regressions": {
       "status": "passed",
-      "tests": 129,
-      "runner": "python3 -B -m unittest discover -s scripts -p 'test_*.py'"
+      "tests": 155,
+      "runner": "python3 -B -m unittest discover -s scripts -p 'test_*.py'",
+      "python": "3.12.16"
     },
     "python_syntax": {
       "status": "passed",
-      "files": 43
+      "files": 44
     },
     "skill_quick_validate": "passed",
     "portable_and_compatibility_manifests": "passed: matching identity, version, author, interface and local assets",
     "generated_catalog_and_adapter_parity": "passed",
-    "workbook_parity": "passed: regenerated seven-tab workbook, saved-workbook regression tests and formula checks; seven rendered tabs visually reviewed",
+    "workbook_parity": "passed: saved-workbook regression tests; workbook unchanged from rc.1, with no new visual review",
     "evidence_hashes_and_official_hosts": "passed for all 62 registered snapshots",
     "shared_discovery_report": "passed: generated tables, native NO retained, proposed design_only orchestration, current and historical replay",
     "revision_3_code_assessment": "passed synthetic integration: evaluated routes, repository-only exception, gap coverage and canonical service mapping parity",
     "packaging_regressions": "passed: explicit marketplace identity, ZIP checksum, inventory/hash parity, hidden catalog, invalid input and overwrite rejection",
     "relative_document_links": {
       "status": "passed",
-      "links": 45,
-      "checked_at": "2026-12-09T19:45:35.776727+00:00"
+      "links": 61,
+      "checked_at": "2026-12-10T18:15:14.473366+00:00"
     },
     "repository_marketplace": "passed: openai-solutions entry resolves to the plugin under migrations",
     "workflow_structure": "Existing CI workflow unchanged; hosted execution has not been run for this candidate.",
-    "html_report": "passed: default format, nine sections, generated-table parity, escaping, authored findings, historical Markdown compatibility and static export; browser layout and section navigation reviewed",
-    "registry_schema_3": "passed: model/API differences, managed-agent boundaries, TTL, retention, PSP, watermarking, expiring pricing, expired provider claims versus hard constraints and exact schema-2 replay"
+    "html_report": "passed: default HTML format, nine sections, generated-content parity, escaping, historical Markdown support and static export; the new example was not visually reviewed because the browser URL policy blocked local file access",
+    "registry_schema_3": "passed: model/API differences, managed-agent boundaries, TTL, retention, PSP, watermarking, expiring pricing, expired provider claims versus hard constraints and exact schema-2 replay",
+    "requirement_linked_gap_plans": "passed: confirmed versus unresolved requirements, evidence and scope coverage, conditional embedding/batch examples, investigation-only unknowns, no-gap omission, orchestration references, cyclic dependencies and implementation-status consistency",
+    "code_report_architecture": "passed: source/target graph, SVG/Draw.io parity, required section-7 image/link and static-export asset preservation",
+    "local_installation": "passed: Codex CLI 0.167.0-alpha.4.1; removed previous installation and cache before reinstalling 0.5.0-rc.2 from a fresh development package; enabled state and all 282 installed files verified against that package and source",
+    "isolated_installation": "passed: checkout and extracted ZIP installs, same-version refresh, marketplace source switching, checksum verification and uninstall in an isolated Codex home"
   },
   "not_verified": [
     "Live model requests and SDK/network integration",
     "AWS account access, quotas or effective data-boundary settings",
     "Model quality, latency, cache economics or application parity",
-    "Customer application builds or deployments"
+    "Customer application builds or deployments",
+    "Visual layout of the new gap-plan example; local file browser preview was blocked"
   ],
   "known_limitations": [
     "Codex performs repository discovery; helper checks validate recorded coverage and consistency, not discovery completeness.",

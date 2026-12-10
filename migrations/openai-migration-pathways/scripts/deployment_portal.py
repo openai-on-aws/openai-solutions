@@ -237,6 +237,11 @@ def export_page(package, output):
     else:
         report += html.escape(primary) + '</pre><a href="deployment.html">' + status['button'] + '</a></html>'
     (output / 'report.html').write_text(report)
+    for name in ("architecture.json", "migration-deployment-architecture.svg", "migration-deployment-architecture.drawio"):
+        source = package / "architecture" / name
+        if source.is_file():
+            (output / "architecture").mkdir(exist_ok=True)
+            shutil.copy2(source, output / "architecture" / name)
     return output / 'report.html'
 
 def serve(deployment, port=0):
